@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "card": {
+    "width": 472.5,
+    "height": 410,
+    "maxWidth": 520,
+    "overflowX": 0,
+    "overflowY": 0
+  },
+  "testedViews": [
+    "Grouped overview",
+    "Inline entity picker",
+    "One-step connection",
+    "Two-step connection"
+  ],
+  "lastArtistEntity": 2649,
+  "lastItemEntity": 589,
+  "lastPicassoNeighbour": 1529,
+  "quickBackChecks": 3,
+  "forwardPassed": true,
+  "sidebarFiltersPassed": true,
+  "filteredAggregatesPassed": true,
+  "keyboardRelationshipDetailsPassed": true,
+  "artistResetPassed": true,
+  "consoleErrors": 0,
+  "consoleWarnings": 0
+}

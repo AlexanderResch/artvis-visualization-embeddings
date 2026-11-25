@@ -1,222 +1,51 @@
-import {
-    Alert,
-    Box,
-    CircularProgress,
-    Typography,
-} from "@mui/material";
+import { Alert, Box, Button, CircularProgress, Typography } from "@mui/material";
+import type { ArtistInspectionResponse } from "../../types/artistInspection";
+import type { ArtistEmbedding2D } from "../../types/embedding";
+import { ArtistActivityTimeline } from "./ArtistActivityTimeline";
+import { ArtistCompactNetwork } from "./ArtistCompactNetwork";
+import type { ArtistNetworkController } from "../../hooks/useArtistNetwork";
 
-import type {
-    ArtistInspectionResponse,
-} from "../../types/artistInspection";
-
-import type {
-    ArtistEmbedding2D,
-} from "../../types/embedding";
-
-import {
-    ArtistActivityTimeline,
-} from "./ArtistActivityTimeline";
-
-import {
-    ArtistEgoNetwork,
-} from "./ArtistEgoNetwork";
-
-import {
-    ArtistTopConnections,
-} from "./ArtistTopConnections";
-
-
-function VisualizationSection({
-                                  title,
-                                  description,
-                                  children,
-                              }: {
-    title: string;
-    description: string;
-    children: React.ReactNode;
+function VisualizationSection({ title, description, children, compact = false }: {
+    title: string; description: string; children: React.ReactNode; compact?: boolean;
 }) {
-    return (
-        <Box
-            sx={{
-                minWidth: 0,
-                border: "1px solid",
-                borderColor: "divider",
-                borderRadius: 2,
-                backgroundColor:
-                    "background.paper",
-                overflow: "hidden",
-            }}
-        >
-            <Box
-                sx={{
-                    px: 1.25,
-                    py: 0.75,
-                    borderBottom:
-                        "1px solid",
-                    borderColor: "divider",
-                }}
-            >
-                <Typography
-                    variant="subtitle1"
-                    sx={{
-                        fontWeight: 800,
-                    }}
-                >
-                    {title}
-                </Typography>
-
-                <Typography
-                    variant="caption"
-                    color="text.secondary"
-                >
-                    {description}
-                </Typography>
-            </Box>
-
-            {children}
+    return <Box sx={{ minWidth: 0, width: "100%", maxWidth: compact ? 520 : undefined, justifySelf: "center", height: 410, display: "flex", flexDirection: "column", border: "1px solid", borderColor: "divider", borderRadius: 2,
+        backgroundColor: "background.paper", overflow: "hidden" }}>
+        <Box sx={{ px: 1.5, py: 1, borderBottom: "1px solid", borderColor: "divider" }}>
+            <Typography variant="subtitle1" component="h2" title={description} sx={{ fontWeight: 800 }}>{title}</Typography>
         </Box>
-    );
+        <Box sx={{ flex: 1, minHeight: 0 }}>{children}</Box>
+    </Box>;
 }
 
-
 export function ArtistInspectionWorkspace({
-                                              artist,
-                                              inspection,
-                                              loading,
-                                              error,
-                                              selectedNodeTypes,
-                                              selectedRelationshipTypes,
-                                              artistClusterById,
-                                              timelineBinSize,
-                                              onSelectArtist,
-                                          }: {
+    artist, inspection, loading, error, artistClusterById, timelineBinSize, onSelectArtist, network, onRetry,
+}: {
     artist: ArtistEmbedding2D;
     inspection: ArtistInspectionResponse | null;
     loading: boolean;
     error: string | null;
-    selectedNodeTypes: string[];
-    selectedRelationshipTypes: string[];
-    artistClusterById:
-        ReadonlyMap<string, number>;
+    artistClusterById: ReadonlyMap<string, number>;
     timelineBinSize: 1 | 5 | 10;
-    onSelectArtist: (
-        artistId: string,
-    ) => void;
+    onSelectArtist: (artistId: string) => void;
+    network: ArtistNetworkController;
+    onRetry: () => void;
 }) {
-    if (loading) {
-        return (
-            <Box
-                sx={{
-                    minHeight: 360,
-                    display: "grid",
-                    placeItems: "center",
-                }}
-            >
-                <CircularProgress />
-            </Box>
-        );
-    }
-
-    if (error) {
-        return (
-            <Box
-                sx={{
-                    p: 2,
-                }}
-            >
-                <Alert severity="error">
-                    {error}
-                </Alert>
-            </Box>
-        );
-    }
-
-    if (!inspection) {
-        return (
-            <Box
-                sx={{
-                    p: 2,
-                }}
-            >
-                <Alert severity="info">
-                    Artist inspection data is not available.
-                </Alert>
-            </Box>
-        );
-    }
-
-    return (
-        <Box
-            className="artist-inspection-visual-grid"
-        >
-            <VisualizationSection
-                title={`Ego network · ${inspection.ego.depth} ${inspection.ego.depth === 1 ? "hop" : "hops"}`}
-                description="Graph entities around the selected Artist. Artist nodes can be selected directly."
-            >
-                <ArtistEgoNetwork
-                    nodes={
-                        inspection.ego.nodes
-                    }
-                    links={
-                        inspection.ego.links
-                    }
-                    selectedNodeTypes={
-                        selectedNodeTypes
-                    }
-                    selectedRelationshipTypes={
-                        selectedRelationshipTypes
-                    }
-                    artistClusterById={
-                        artistClusterById
-                    }
-                    onSelectArtist={
-                        onSelectArtist
-                    }
-                />
-            </VisualizationSection>
-
-            <VisualizationSection
-                title="Top connections"
-                description="Entities with the highest degree in the displayed local ego network."
-            >
-                <ArtistTopConnections
-                    items={
-                        inspection.top_connections
-                    }
-                    selectedNodeTypes={
-                        selectedNodeTypes
-                    }
-                    selectedRelationshipTypes={
-                        selectedRelationshipTypes
-                    }
-                    onSelectArtist={
-                        onSelectArtist
-                    }
-                />
-            </VisualizationSection>
-
-            <VisualizationSection
-                title="Exhibition activity timeline"
-                description="Dated exhibition activity aggregated over the selected time interval."
-            >
-                <ArtistActivityTimeline
-                    years={
-                        inspection.timeline.years
-                    }
-                    undatedCount={
-                        inspection.timeline.undated_count
-                    }
-                    binSize={
-                        timelineBinSize
-                    }
-                    birthYear={
-                        artist.birth_year
-                    }
-                    deathYear={
-                        artist.death_year
-                    }
-                />
-            </VisualizationSection>
-        </Box>
-    );
+    return <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "repeat(2, minmax(0, 1fr))" }, gap: 1, p: 1 }}>
+        <VisualizationSection compact title="Artist network" description="Grouped neighbours · select a type to explore all entries.">
+            {inspection ? <ArtistCompactNetwork key={inspection.artist_id}
+                network={network}
+                root={{ key: inspection.artist.key, entity_id: inspection.artist.entity_id,
+                    type: "Artist", label: inspection.artist.display_name, properties: inspection.artist.properties, depth: 0 }}
+                clusters={artistClusterById} onSelectArtist={onSelectArtist} />
+                : error ? <Alert severity="error" action={<Button size="small" aria-label="Retry Artist context" onClick={onRetry}>Retry</Button>}>{error}</Alert>
+                    : <Box sx={{ p: 3 }}>{loading ? <CircularProgress aria-label="Loading Artist context" />
+                        : <Alert severity="info">Artist inspection data is not available.</Alert>}</Box>}
+        </VisualizationSection>
+        <VisualizationSection title="Exhibition activity timeline" description="Dated exhibition activity aggregated over the selected time interval.">
+            {inspection ? <ArtistActivityTimeline years={inspection.timeline.years}
+                undatedCount={inspection.timeline.undated_count} binSize={timelineBinSize}
+                birthYear={artist.birth_year} deathYear={artist.death_year} />
+                : <Typography sx={{ p: 2 }} variant="body2">{error ?? "Loading exhibition activity…"}</Typography>}
+        </VisualizationSection>
+    </Box>;
 }

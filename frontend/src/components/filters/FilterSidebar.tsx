@@ -303,10 +303,12 @@ export function FilterSidebar({
                                   artists,
                                   searchArtists,
                                   options,
+                                  onFocusSelection,
                               }: {
     artists: ArtistEmbedding2D[];
     searchArtists?: ArtistEmbedding2D[];
     options: DashboardOptions;
+    onFocusSelection?: () => void;
 }) {
     const explorer =
         useExplorer();
@@ -562,6 +564,12 @@ export function FilterSidebar({
 
             <Autocomplete
                 size="small"
+                onKeyDownCapture={(event) => {
+                    if (event.key === "Enter" && searchOpen && selectedArtist
+                        && matchesSearchTokens(normalizeSearchText(`${getArtistLabel(selectedArtist)} ${selectedArtist.id} ${selectedArtist.entity ?? ""}`), normalizeSearchText(searchInput))) {
+                        onFocusSelection?.();
+                    }
+                }}
 
                 options={
                     orderedArtists
@@ -743,6 +751,7 @@ export function FilterSidebar({
                             artist,
                         ),
                     );
+                    onFocusSelection?.();
                 }}
 
                 renderOption={(
@@ -766,6 +775,10 @@ export function FilterSidebar({
                             }
 
                             {...optionProps}
+                            onClick={(event) => {
+                                optionProps.onClick?.(event);
+                                if (String(artist.id) === explorer.selectedArtistId) onFocusSelection?.();
+                            }}
 
                             sx={{
                                 display: "flex",

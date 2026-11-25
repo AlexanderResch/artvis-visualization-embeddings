@@ -33,6 +33,7 @@ import type {
     ArtistInspectionLink,
     ArtistInspectionNode,
 } from "../../types/artistInspection";
+import { fitEgoViewport } from "../../utils/egoViewport";
 
 import {
     clusterColor,
@@ -64,6 +65,7 @@ type LayoutLink =
     source: string | LayoutNode;
     target: string | LayoutNode;
     relation: string;
+    count: number;
 };
 
 
@@ -194,6 +196,8 @@ export function ArtistEgoNetwork({
         useRef<ZoomTransform>(
             zoomIdentity,
         );
+
+    const fittedTransformRef = useRef<ZoomTransform>(zoomIdentity);
 
     const zoomBehaviorRef =
         useRef<
@@ -573,16 +577,40 @@ export function ArtistEgoNetwork({
                     size.height / 2;
             }
 
+            const nodeByKey = new Map(layoutNodes.map((node) => [node.key, node]));
             const layoutLinks:
                 LayoutLink[] =
                 filteredData.links.map(
                     (link) => ({
-                        source: link.source,
-                        target: link.target,
+                        source: nodeByKey.get(link.source)!,
+                        target: nodeByKey.get(link.target)!,
                         relation:
                         link.relation,
+                        count: link.count ?? 1,
                     }),
                 );
+
+            // Use a spanning forest for forces; render every edge from layoutLinks.
+            const adjacency = new Map<string, LayoutLink[]>();
+            for (const link of layoutLinks) {
+                for (const node of [link.source as LayoutNode, link.target as LayoutNode]) {
+                    const bucket = adjacency.get(node.key) ?? [];
+                    bucket.push(link); adjacency.set(node.key, bucket);
+                }
+            }
+            const forceLinks: LayoutLink[] = [];
+            const visited = new Set<string>();
+            for (const seed of layoutNodes) {
+                if (visited.has(seed.key)) continue;
+                const queue = [seed.key]; visited.add(seed.key);
+                for (let index = 0; index < queue.length; index++) {
+                    for (const link of adjacency.get(queue[index]) ?? []) {
+                        const source = link.source as LayoutNode, target = link.target as LayoutNode;
+                        const other = source.key === queue[index] ? target.key : source.key;
+                        if (!visited.has(other)) { visited.add(other); queue.push(other); forceLinks.push(link); }
+                    }
+                }
+            }
 
             function draw() {
                 context.save();
@@ -711,17 +739,18 @@ export function ArtistEgoNetwork({
                         source.x,
                         source.y,
                     );
-                    context.quadraticCurveTo(
-                        controlX,
-                        controlY,
-                        target.x,
-                        target.y,
-                    );
+                    if (source.key === target.key) {
+                        const radius = nodeRadius(source.data);
+                        context.moveTo(source.x - radius * 0.6, source.y - radius * 0.8);
+                        context.bezierCurveTo(source.x - 32, source.y - 42, source.x + 32, source.y - 42,
+                            source.x + radius * 0.6, source.y - radius * 0.8);
+                    } else {
+                        context.quadraticCurveTo(controlX, controlY, target.x, target.y);
+                    }
 
                     context.strokeStyle =
-                        incident
-                            ? "rgba(55, 65, 81, 0.42)"
-                            : "rgba(107, 114, 128, 0.07)";
+                        hoveredKey !== null && incident ? "rgba(55, 65, 81, 0.65)"
+                            : `rgba(107,114,128,${hoveredKey ? 0.015 : Math.min(0.42, 5 / Math.sqrt(Math.max(1, layoutLinks.length)))})`;
 
                     context.lineWidth =
                         (
@@ -733,6 +762,16 @@ export function ArtistEgoNetwork({
                         / transform.k;
 
                     context.stroke();
+                    if (hoveredKey !== null && incident && source.key !== target.key) {
+                        const angle = Math.atan2(target.y - controlY, target.x - controlX);
+                        const radius = nodeRadius(target.data) + 2 / transform.k;
+                        const x = target.x - Math.cos(angle) * radius, y = target.y - Math.sin(angle) * radius;
+                        const arrow = 5 / transform.k;
+                        context.beginPath(); context.moveTo(x, y);
+                        context.lineTo(x - arrow * Math.cos(angle - 0.5), y - arrow * Math.sin(angle - 0.5));
+                        context.lineTo(x - arrow * Math.cos(angle + 0.5), y - arrow * Math.sin(angle + 0.5));
+                        context.closePath(); context.fillStyle = "#374151"; context.fill();
+                    }
                 }
 
                 for (
@@ -908,7 +947,7 @@ export function ArtistEgoNetwork({
                         forceLink<
                             LayoutNode,
                             LayoutLink
-                        >(layoutLinks)
+                        >(forceLinks)
                             .id(
                                 (node) =>
                                     node.key,
@@ -984,10 +1023,13 @@ export function ArtistEgoNetwork({
                     .alpha(1)
                     .alphaDecay(0.032)
                     .velocityDecay(0.34)
-                    .on(
-                        "tick",
-                        draw,
-                    );
+                    .stop();
+
+            // Fit after settling, when the graph bounds are stable.
+            simulation.tick(160);
+            const fitted = fitEgoViewport(layoutNodes, size.width, size.height);
+            fittedTransformRef.current = zoomIdentity.translate(fitted.x, fitted.y).scale(fitted.k);
+            hoveredNodeRef.current = null;
 
             const zoomBehavior =
                 zoom<
@@ -995,7 +1037,7 @@ export function ArtistEgoNetwork({
                     unknown
                 >()
                     .scaleExtent([
-                        0.35,
+                        Math.min(0.1, fitted.k),
                         6,
                     ])
                     .on(
@@ -1014,7 +1056,7 @@ export function ArtistEgoNetwork({
 
             select(drawingCanvas).call(
                 zoomBehavior,
-            );
+            ).call(zoomBehavior.transform, fittedTransformRef.current);
 
             function findNode(
                 event: PointerEvent,
@@ -1213,14 +1255,14 @@ export function ArtistEgoNetwork({
             || !behavior
         ) {
             transformRef.current =
-                zoomIdentity;
+                fittedTransformRef.current;
 
             return;
         }
 
         select(canvas).call(
             behavior.transform,
-            zoomIdentity,
+            fittedTransformRef.current,
         );
     }
 
@@ -1375,6 +1417,9 @@ export function ArtistEgoNetwork({
                                     Click to inspect Artist
                                 </Typography>
                             )}
+                        <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.5 }}>
+                            Relationships in this view: {filteredData.links.filter((link) => link.target === tooltip.node.key).reduce((sum, link) => sum + (link.count ?? 1), 0).toLocaleString()} incoming · {filteredData.links.filter((link) => link.source === tooltip.node.key).reduce((sum, link) => sum + (link.count ?? 1), 0).toLocaleString()} outgoing
+                        </Typography>
                     </Box>
                 )}
             </Box>

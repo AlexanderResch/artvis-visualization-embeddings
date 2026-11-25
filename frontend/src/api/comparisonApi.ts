@@ -29,7 +29,7 @@ export function fetchArtistComparison(
 export function fetchArtistConnectingPaths(
     artistAId: string,
     artistBId: string,
-    maxHops: 2 | 3 | 4 | 5,
+    maxHops: 1 | 2 | 3 | 4 | 5,
     signal?: AbortSignal,
 ): Promise<ComparisonConnectingPaths> {
     const query = buildQuery({

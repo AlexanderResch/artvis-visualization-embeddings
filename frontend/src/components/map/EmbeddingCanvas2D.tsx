@@ -840,7 +840,7 @@ function fitTransformForData(
 
     const scale =
         targetData.length === 1
-            ? 6
+            ? 2.6
             : Math.max(
                 0.45,
                 Math.min(

@@ -1,0 +1,68 @@
+{
+  "1": {
+    "nodes": 350,
+    "connection_curves": 3494,
+    "original_relationships": 4324,
+    "node_types": [
+      {
+        "type": "Artist",
+        "count": 144
+      },
+      {
+        "type": "Item",
+        "count": 143
+      },
+      {
+        "type": "Exhibition",
+        "count": 57
+      },
+      {
+        "type": "Group",
+        "count": 5
+      }
+    ],
+    "seconds_including_reference_query": 6.78
+  },
+  "2": {
+    "nodes": 350,
+    "connection_curves": 987,
+    "original_relationships": 1099,
+    "node_types": [
+      {
+        "type": "Item",
+        "count": 143
+      },
+      {
+        "type": "Artist",
+        "count": 66
+      },
+      {
+        "type": "Exhibition",
+        "count": 65
+      },
+      {
+        "type": "Location",
+        "count": 25
+      },
+      {
+        "type": "Organizer",
+        "count": 25
+      },
+      {
+        "type": "Venue",
+        "count": 13
+      },
+      {
+        "type": "Group",
+        "count": 12
+      }
+    ],
+    "seconds_including_reference_query": 3.47
+  },
+  "complete_context": {
+    "items": 589,
+    "locations": 31
+  },
+  "shortest_path_hops": 1,
+  "all_checks_passed": true
+}

@@ -1,0 +1,42 @@
+{
+  "baseline_files": 481,
+  "changed_existing_files": [
+    {
+      "path": "frontend/src/components/artist/ArtistCompactNetwork.tsx",
+      "before": "d37e217ea1537d4fe304923ca45bdc1d93951a36ea77c5397e1976d5e66af164",
+      "after": "8a463c37d268632353ef0f4c31bad9d143c6c26f53beaf4fc93d5c4c0827ecae"
+    },
+    {
+      "path": "frontend/src/utils/compactNetwork.ts",
+      "before": "69752f0a015b77db61c8bd18b64f5e0dbffc7bbf1a7d4f8eded9fa87b0ad7b1d",
+      "after": "3f064c5f5e87efd86d47a29c1d9fe1194f0bd80adab1c1f249f2d2be7b8c282a"
+    },
+    {
+      "path": "frontend/tests/compactNetwork.test.ts",
+      "before": "980caba1de96e3ccbe66cd4fc7c3bce01ab2cbf01401ee80eb0a95e983002496",
+      "after": "8287e9bdbbb359e173a546bac656703992d862c87d77c72140a5128290bce94d"
+    },
+    {
+      "path": "frontend/src/components/artist/ArtistInspectionWorkspace.tsx",
+      "before": "bcfde120f5bfe880227411f5f9a413a3a077fe23904ee15763c2ab93eb7b75d8",
+      "after": "ddd23fcd03f0d586b40160ae46b3e3ebaa26491afa5110ef5da5318c7bcad285"
+    },
+    {
+      "path": "frontend/src/pages/ExplorerPage.tsx",
+      "before": "2ec5c19f72bb6d3ef6b65b08f3a9123bef9da56041eff8f5c0e898d14e2c80c5",
+      "after": "2d8d6f87c60a72049b97351060d3f330c6c505318692d0a465584828b3d42c0b"
+    }
+  ],
+  "protected_artifact_checks": {
+    "models\\manifest.json": true,
+    "models\\rotate\\artist_embeddings.npy": true,
+    "models\\rotate\\artist_clusters.parquet": true,
+    "models\\transe\\artist_embeddings.npy": true,
+    "models\\transe\\artist_clusters.parquet": true,
+    "models\\distmult\\artist_embeddings.npy": true,
+    "models\\distmult\\artist_clusters.parquet": true,
+    "models\\complex\\artist_embeddings.npy": true,
+    "models\\complex\\artist_clusters.parquet": true
+  },
+  "qa_journal_entries": 0
+}

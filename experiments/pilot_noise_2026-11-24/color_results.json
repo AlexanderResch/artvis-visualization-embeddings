@@ -1,0 +1,66 @@
+{
+  "rotate": {
+    "clusters": 48,
+    "directed_four_neighbour_pairs": 192,
+    "previous_lab_distances": {
+      "minimum": 8.163183851257745,
+      "median": 104.23665226344882,
+      "mean": 97.40825982043192,
+      "pairs_below_30": 19
+    },
+    "updated_lab_distances": {
+      "minimum": 33.67537190928381,
+      "median": 85.05152154715313,
+      "mean": 84.09732769819706,
+      "pairs_below_30": 0
+    }
+  },
+  "transe": {
+    "clusters": 28,
+    "directed_four_neighbour_pairs": 112,
+    "previous_lab_distances": {
+      "minimum": 8.444692737498295,
+      "median": 104.82487938325025,
+      "mean": 102.38912737296015,
+      "pairs_below_30": 7
+    },
+    "updated_lab_distances": {
+      "minimum": 39.9117002107286,
+      "median": 88.22347409793679,
+      "mean": 88.3367898571981,
+      "pairs_below_30": 0
+    }
+  },
+  "distmult": {
+    "clusters": 3,
+    "directed_four_neighbour_pairs": 6,
+    "previous_lab_distances": {
+      "minimum": 93.67734139513331,
+      "median": 118.30722550941675,
+      "mean": 110.82075549291977,
+      "pairs_below_30": 0
+    },
+    "updated_lab_distances": {
+      "minimum": 88.9494713053927,
+      "median": 97.57118963847793,
+      "mean": 102.65005216328791,
+      "pairs_below_30": 0
+    }
+  },
+  "complex": {
+    "clusters": 4,
+    "directed_four_neighbour_pairs": 12,
+    "previous_lab_distances": {
+      "minimum": 93.67734139513331,
+      "median": 120.47769957420927,
+      "mean": 124.52668506635655,
+      "pairs_below_30": 0
+    },
+    "updated_lab_distances": {
+      "minimum": 85.00080478922204,
+      "median": 97.57118963847793,
+      "mean": 101.22197394886511,
+      "pairs_below_30": 0
+    }
+  }
+}

@@ -1,0 +1,40 @@
+[
+  {
+    "name": "Initial context failure exposes Retry and recovers without reload",
+    "passed": true
+  },
+  {
+    "name": "Failed search replaces cached counts with Network unavailable",
+    "passed": true
+  },
+  {
+    "name": "Network Retry recovers Picasso result",
+    "passed": true,
+    "summary": "1 of 3.300 entities \u00b7 10 records"
+  },
+  {
+    "name": "Delayed Picasso search cannot overwrite subsequent Der Blaue Reiter search",
+    "passed": true,
+    "latest_rows": 8,
+    "picasso_rows": 0,
+    "injected_delay_seconds": 3
+  },
+  {
+    "name": "Narrow two-step label does not overlap Explore",
+    "passed": true,
+    "caption_bottom": 611.40625,
+    "explore_top": 617.0546875
+  },
+  {
+    "name": "Narrow Inspect Artist does not overlap caption",
+    "passed": true,
+    "inspect_bottom": 567.296875,
+    "caption_top": 582.609375
+  },
+  {
+    "name": "Inspect root Artist from selected branch returns to root overview",
+    "passed": true,
+    "groups": 4,
+    "query": ""
+  }
+]

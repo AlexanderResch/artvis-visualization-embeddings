@@ -14,6 +14,7 @@ from fastapi import (
 from app.db import get_driver
 from app.schemas.artist import ArtistContextResponse
 from app.services.artist_context import fetch_artist_context
+from app.services.nearby_clusters import nearby_clusters
 
 
 from app.ml.utils import (
@@ -30,6 +31,11 @@ router = APIRouter(
 _embedding_cache_lock = Lock()
 
 _embedding_cache = {}
+
+
+@router.get("/{artist_id}/nearby-clusters")
+def get_nearby_clusters(artist_id: str, limit: int = Query(3, ge=1, le=5)):
+    return nearby_clusters(artist_id.strip(), limit)
 
 
 def parse_boolean(

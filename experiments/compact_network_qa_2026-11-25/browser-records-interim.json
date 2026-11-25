@@ -1,0 +1,289 @@
+[
+  {
+    "name": "Initial complete overview",
+    "passed": true,
+    "details": {
+      "text": "←\nKandinsky Vassily\nBROWSE\nKandinsky Vassily\nArtist\nArtist\n\n2.649\n\nExhibition\n\n57\n\nGroup\n\n5\n\nItem\n\n589\n\n3.300 entities · 8.391 records",
+      "size": {
+        "height": 410,
+        "overflowX": 0,
+        "overflowY": 0,
+        "width": 472.5
+      }
+    }
+  },
+  {
+    "name": "Pagination first/next/previous/last",
+    "passed": true,
+    "details": "2.649–2.649 of 2.649 entities · Artist"
+  },
+  {
+    "name": "Single-page group selection",
+    "passed": true,
+    "details": {
+      "lastDisabled": true,
+      "list": "Apollon\n\n×1\n\nDer Blaue Reiter\n\n×1\n\nDie Brücke\n\n×1\n\nKaro-Bube\n\n×1\n\nNeue Künstler-Vereinigung München\n\n×1"
+    }
+  },
+  {
+    "name": "Search plus incoming direction",
+    "passed": true,
+    "details": "Picasso Pablo\n\n×5"
+  },
+  {
+    "name": "Empty direction intersection",
+    "passed": true,
+    "details": {
+      "status": "0–0 of 0 entities",
+      "nextDisabled": true
+    }
+  },
+  {
+    "name": "Type and relationship filter aggregate",
+    "passed": true,
+    "details": {
+      "groups": 1,
+      "text": "←\nKandinsky Vassily\nBROWSE\nKandinsky Vassily\nArtist\nItem\n\n589\n\n589 of 3.300 entities · 589 records"
+    }
+  },
+  {
+    "name": "Sort by relationship count",
+    "passed": true,
+    "details": {
+      "counts": [
+        20,
+        16,
+        16,
+        16,
+        14,
+        14,
+        14,
+        14
+      ]
+    }
+  },
+  {
+    "name": "Model switch clears previous workspace",
+    "passed": true,
+    "details": {
+      "url": "http://127.0.0.1:5173/embedding-explorer/?model=transe",
+      "networkUnmounted": true
+    }
+  },
+  {
+    "name": "TransE Artist network",
+    "passed": true,
+    "details": {
+      "search": "",
+      "model": "2. TransE"
+    }
+  },
+  {
+    "name": "DistMult Artist network",
+    "passed": true,
+    "details": "3. DistMult"
+  },
+  {
+    "name": "ComplEx Artist network",
+    "passed": true,
+    "details": "4. ComplEx"
+  },
+  {
+    "name": "RotatE restored",
+    "passed": true,
+    "details": "http://127.0.0.1:5173/embedding-explorer/?model=rotate&artist=5&mode=artist"
+  },
+  {
+    "name": "Wide viewport 1920×1080",
+    "passed": true,
+    "details": {
+      "buttons": [
+        {
+          "bottom": 1208.1953125,
+          "height": 44,
+          "left": 565.75,
+          "right": 665.75,
+          "top": 1164.1953125,
+          "width": 100,
+          "x": 565.75,
+          "y": 1164.1953125
+        },
+        {
+          "bottom": 1314.25,
+          "height": 44,
+          "left": 747.046875,
+          "right": 847.046875,
+          "top": 1270.25,
+          "width": 100,
+          "x": 747.046875,
+          "y": 1270.25
+        },
+        {
+          "bottom": 1420.296875,
+          "height": 44,
+          "left": 565.75,
+          "right": 665.75,
+          "top": 1376.296875,
+          "width": 100,
+          "x": 565.75,
+          "y": 1376.296875
+        },
+        {
+          "bottom": 1314.25,
+          "height": 44,
+          "left": 384.4453125,
+          "right": 484.4453125,
+          "top": 1270.25,
+          "width": 100,
+          "x": 384.4453125,
+          "y": 1270.25
+        }
+      ],
+      "card": {
+        "height": 410,
+        "width": 520
+      },
+      "overflowX": 0,
+      "overflowY": 0
+    }
+  },
+  {
+    "name": "Narrow viewport 390×844",
+    "passed": true,
+    "details": {
+      "card": {
+        "height": 410,
+        "left": 15,
+        "right": 360,
+        "width": 345
+      },
+      "overflowX": 0,
+      "overflowY": 0,
+      "viewport": 390
+    }
+  },
+  {
+    "name": "Two-hop path in narrow viewport",
+    "passed": true,
+    "details": {
+      "card": {
+        "height": 410,
+        "width": 345
+      },
+      "labels": [
+        {
+          "bounds": {
+            "bottom": 560.4765625,
+            "height": 83,
+            "left": 23.171875,
+            "right": 105.484375,
+            "top": 477.4765625,
+            "width": 82.3125,
+            "x": 23.171875,
+            "y": 477.4765625
+          },
+          "text": "Kandinsky VassilyArtist"
+        },
+        {
+          "bounds": {
+            "bottom": 560.4765625,
+            "height": 83,
+            "left": 146.34375,
+            "right": 228.65625,
+            "top": 477.4765625,
+            "width": 82.3125,
+            "x": 146.34375,
+            "y": 477.4765625
+          },
+          "text": "2. Deutsche Künstlerbund AusstellungExhibition"
+        },
+        {
+          "bounds": {
+            "bottom": 560.4765625,
+            "height": 83,
+            "left": 269.5078125,
+            "right": 351.8203125,
+            "top": 477.4765625,
+            "width": 82.3125,
+            "x": 269.5078125,
+            "y": 477.4765625
+          },
+          "text": "Deutscher KünstlerbundLocation"
+        },
+        {
+          "bounds": {
+            "bottom": 615.4609375,
+            "height": 48,
+            "left": 81.32421875,
+            "right": 170.50390625,
+            "top": 567.4609375,
+            "width": 89.1796875,
+            "x": 81.32421875,
+            "y": 567.4609375
+          },
+          "text": "→ EXHIBITED_AT × 1"
+        },
+        {
+          "bounds": {
+            "bottom": 639.4609375,
+            "height": 72,
+            "left": 204.48828125,
+            "right": 293.66796875,
+            "top": 567.4609375,
+            "width": 89.1796875,
+            "x": 204.48828125,
+            "y": 567.4609375
+          },
+          "text": "→ TOOK_PLACE_AT × 1"
+        },
+        {
+          "bounds": {
+            "bottom": 647.8046875,
+            "height": 30.75,
+            "left": 71.8515625,
+            "right": 303.140625,
+            "top": 617.0546875,
+            "width": 231.2890625,
+            "x": 71.8515625,
+            "y": 617.0546875
+          },
+          "text": "Explore Exhibition connections"
+        }
+      ],
+      "overflowX": 0,
+      "overflowY": 0
+    }
+  },
+  {
+    "name": "Narrow path overlap before correction",
+    "passed": false,
+    "details": {
+      "relationshipBottom": 639.4609375,
+      "exploreTop": 617.0546875
+    }
+  },
+  {
+    "name": "Narrow overlap corrected",
+    "passed": true,
+    "details": {
+      "captionBottom": 1961.40625,
+      "exploreTop": 1967.0546875,
+      "gap": 5.6484375
+    }
+  },
+  {
+    "name": "Narrow Artist-action overlap before correction",
+    "passed": false,
+    "details": {
+      "inspectBottom": 587.296875,
+      "captionTop": 582.609375
+    }
+  },
+  {
+    "name": "Initial context failure before correction",
+    "passed": false,
+    "details": {
+      "retryButtons": 0
+    }
+  }
+]

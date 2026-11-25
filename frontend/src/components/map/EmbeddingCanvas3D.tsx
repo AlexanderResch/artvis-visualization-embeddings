@@ -46,6 +46,7 @@ import {
     CanvasTooltip,
     type CanvasTooltipState,
 } from "./CanvasTooltip";
+import { DEFAULT_ORBIT_ROTATION, orbitPivot, projectOrbitPoint, rotateOrbit, type Point3D } from "../../utils/orbit3D";
 
 
 type CanvasSize = {
@@ -85,12 +86,6 @@ type ProjectedPoint = {
 type ProjectedCoordinate = {
     screenX: number;
     screenY: number;
-};
-
-
-const DEFAULT_ROTATION = {
-    x: -0.35,
-    y: 0.65,
 };
 
 
@@ -406,65 +401,11 @@ function projectPoint(
     },
     zoom: number,
     pan: PanOffset,
+    pivot: Point3D,
 ): ProjectedPoint {
-    const cosX =
-        Math.cos(rotation.x);
-
-    const sinX =
-        Math.sin(rotation.x);
-
-    const cosY =
-        Math.cos(rotation.y);
-
-    const sinY =
-        Math.sin(rotation.y);
-
-    const rotatedX =
-        point.x * cosY
-        + point.z * sinY;
-
-    const firstDepth =
-        -point.x * sinY
-        + point.z * cosY;
-
-    const rotatedY =
-        point.y * cosX
-        - firstDepth * sinX;
-
-    const depth =
-        point.y * sinX
-        + firstDepth * cosX;
-
-    const perspective =
-        1 / (1 + depth * 0.22);
-
-    const baseScale =
-        Math.min(
-            size.width,
-            size.height,
-        )
-        * 0.36
-        * zoom;
-
     return {
         artist: point.artist,
-
-        screenX:
-            size.width / 2
-            + pan.x
-            + rotatedX
-            * baseScale
-            * perspective,
-
-        screenY:
-            size.height / 2
-            + pan.y
-            - rotatedY
-            * baseScale
-            * perspective,
-
-        depth,
-        perspective,
+        ...projectOrbitPoint(point, size, rotation, zoom, pan, pivot),
     };
 }
 
@@ -651,8 +592,9 @@ export default function EmbeddingCanvas3D({
 
     const rotationRef =
         useRef({
-            ...DEFAULT_ROTATION,
+            ...DEFAULT_ORBIT_ROTATION,
         });
+    const draggingRef = useRef(false);
 
     const zoomRef =
         useRef(1);
@@ -795,6 +737,7 @@ export default function EmbeddingCanvas3D({
                         z: zScale(artist.z),
                     });
 
+                const focusPoints = focusSource.map(normalize);
                 return {
                     points:
                         data.map(normalize),
@@ -802,10 +745,8 @@ export default function EmbeddingCanvas3D({
                     boundaryPoints:
                         boundarySource.map(normalize),
 
-                    focusPoints:
-                        focusSource.map(
-                            normalize,
-                        ),
+                    focusPoints,
+                    pivot: orbitPivot(focusPoints),
                 };
             },
             [
@@ -876,6 +817,7 @@ export default function EmbeddingCanvas3D({
                                 rotation,
                                 zoom,
                                 pan,
+                                normalizedData.pivot,
                             ),
                     );
 
@@ -953,6 +895,7 @@ export default function EmbeddingCanvas3D({
                                     rotation,
                                     zoom,
                                     pan,
+                                    normalizedData.pivot,
                                 );
 
                                 return {
@@ -1298,9 +1241,7 @@ export default function EmbeddingCanvas3D({
                     animationFrameRef.current
                     !== null
                 ) {
-                    cancelAnimationFrame(
-                        animationFrameRef.current,
-                    );
+                    return;
                 }
 
                 animationFrameRef.current =
@@ -1394,14 +1335,19 @@ export default function EmbeddingCanvas3D({
                 return;
             }
 
+            let dragMode: InteractionMode = interactionMode;
             const dragBehavior =
                 drag<
                     HTMLCanvasElement,
                     unknown
                 >()
+                    .clickDistance(4)
                     .on(
                         "start",
-                        () => {
+                        (event: D3DragEvent<HTMLCanvasElement, unknown, unknown>) => {
+                            draggingRef.current = true;
+                            const source = event.sourceEvent as MouseEvent;
+                            dragMode = interactionMode === "pan" || source.shiftKey ? "pan" : "rotate";
                             canvas.style.cursor =
                                 "grabbing";
                             setTooltip(null);
@@ -1417,17 +1363,7 @@ export default function EmbeddingCanvas3D({
                                 unknown
                             >,
                         ) => {
-                            const sourceEvent =
-                                event.sourceEvent as
-                                    PointerEvent
-                                    | MouseEvent;
-
-                            const shouldPan =
-                                interactionMode
-                                === "pan"
-                                || sourceEvent.shiftKey;
-
-                            if (shouldPan) {
+                            if (dragMode === "pan") {
                                 panRef.current = {
                                     x:
                                         panRef.current.x
@@ -1438,15 +1374,7 @@ export default function EmbeddingCanvas3D({
                                         + event.dy,
                                 };
                             } else {
-                                rotationRef.current = {
-                                    x:
-                                        rotationRef.current.x
-                                        + event.dy * 0.008,
-
-                                    y:
-                                        rotationRef.current.y
-                                        + event.dx * 0.008,
-                                };
+                                rotationRef.current = rotateOrbit(rotationRef.current, event.dx, event.dy, sizeRef.current, zoomRef.current);
                             }
 
                             scheduleDraw();
@@ -1455,11 +1383,13 @@ export default function EmbeddingCanvas3D({
                     .on(
                         "end",
                         () => {
+                            draggingRef.current = false;
                             canvas.style.cursor =
                                 interactionMode
                                 === "pan"
                                     ? "move"
                                     : "grab";
+                            scheduleDraw();
                         },
                     );
 
@@ -1598,6 +1528,7 @@ export default function EmbeddingCanvas3D({
                                 x: 0,
                                 y: 0,
                             },
+                            normalizedData.pivot,
                         ),
                 );
 
@@ -1682,6 +1613,7 @@ export default function EmbeddingCanvas3D({
                                 x: 0,
                                 y: 0,
                             },
+                            normalizedData.pivot,
                         ),
                 );
 
@@ -1757,6 +1689,7 @@ export default function EmbeddingCanvas3D({
                     cancelAnimationFrame(
                         animationFrameRef.current,
                     );
+                    animationFrameRef.current = null;
                 }
             },
         [],
@@ -1798,6 +1731,10 @@ export default function EmbeddingCanvas3D({
             HTMLCanvasElement
         >,
     ) {
+        if (draggingRef.current || event.buttons !== 0) {
+            setTooltip(null);
+            return;
+        }
         const found =
             findPoint(event);
 
@@ -1859,7 +1796,7 @@ export default function EmbeddingCanvas3D({
 
     function resetView() {
         rotationRef.current = {
-            ...DEFAULT_ROTATION,
+            ...DEFAULT_ORBIT_ROTATION,
         };
 
         zoomRef.current = 1;

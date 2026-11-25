@@ -1,0 +1,16 @@
+{
+  "normalFreshLoadPassed": true,
+  "layout": [
+    {
+      "height": 363,
+      "overflow": false,
+      "width": 470.5
+    },
+    {
+      "height": 410,
+      "overflow": false,
+      "width": 472.5
+    }
+  ],
+  "consoleErrorsAndWarnings": []
+}

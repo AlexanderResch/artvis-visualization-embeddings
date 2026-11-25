@@ -1,0 +1,34 @@
+{
+  "backend_tests_passed": 21,
+  "backend_test_runs": [
+    "20-test existing suite",
+    "1-test sampled-graph bypass regression"
+  ],
+  "frontend_tests_passed": 13,
+  "typescript": true,
+  "eslint": true,
+  "production_build": true,
+  "exhaustive_api_reference_check": true,
+  "browser_console_errors": 0,
+  "browser_console_warnings": 0,
+  "browser_viewport": "default",
+  "browser_checks": [
+    "Full 3300/8391 totals",
+    "Last page 83 reaches 3281-3300",
+    "All 589 Items accessible, including 561-589",
+    "Second-column complete Exhibition neighbourhood",
+    "Independent entity-type filters",
+    "Artist-Exhibition-Location selected connection",
+    "Picasso search and both parallel directions",
+    "Incoming-only filter",
+    "Empty matching results and recovery",
+    "Clear filters",
+    "Page result resets list scroll",
+    "Open Picasso inspection",
+    "Browser Back restores Kandinsky",
+    "Reset Artist analysis clears selected connection"
+  ],
+  "deployed": false,
+  "study_entries_saved": 0,
+  "protected_model_artifacts_unchanged": 9
+}

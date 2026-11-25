@@ -1,4 +1,3 @@
-"""Render the measured experiment results as a readable Markdown report."""
 
 from pathlib import Path
 import json

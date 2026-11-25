@@ -1,4 +1,3 @@
-"""Check that completed comparison artifacts match the declared protocol."""
 
 from datetime import datetime, timezone
 from itertools import combinations

@@ -186,7 +186,7 @@ def _resolve_item_relationships(
 def fetch_created_items(
         session: Any,
         artist_element_id: str,
-        limit: int = 500,
+        limit: int | None = None,
 ) -> tuple[list[dict[str, Any]], list[str], str | None]:
     relationship_types, note = _resolve_item_relationships(
         session,
@@ -224,8 +224,7 @@ def fetch_created_items(
                 "Untitled item"
             )
         )
-        LIMIT $limit
-        """,
+        """ + (" LIMIT $limit" if limit is not None else ""),
         artist_element_id=artist_element_id,
         relationship_types=relationship_types,
         item_labels=list(ITEM_LABELS),
@@ -635,7 +634,7 @@ def fetch_artist_context(
                     }
                 END)
                 WHERE item IS NOT NULL
-            ][0..20] AS locations
+            ] AS locations
         }
 
         RETURN exhibition_count, locations

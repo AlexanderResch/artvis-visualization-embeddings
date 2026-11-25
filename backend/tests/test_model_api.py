@@ -126,9 +126,17 @@ def main():
             print((root / "api.log").read_text()[-6000:])
             raise
         finally:
-            server.terminate()
-            server.wait(timeout=20)
-            log.close()
+            try:
+                if server.poll() is None:
+                    if os.name == "nt":
+                        # Stop the Windows venv's interpreter child as well as its launcher.
+                        subprocess.run(["taskkill", "/PID", str(server.pid), "/T", "/F"],
+                                       check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+                    else:
+                        server.terminate()
+                server.wait(timeout=20)
+            finally:
+                log.close()
 
 
 if __name__ == "__main__":

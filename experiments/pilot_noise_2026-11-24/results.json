@@ -1,0 +1,1125 @@
+{
+  "scope": "Exploratory post-pilot diagnostics, one published seed per model; validation only; no test labels used.",
+  "baselines": {
+    "rotate": {
+      "validation_pair_f1": 0.1641994078578859,
+      "validation_precision": 0.261734693877551,
+      "validation_recall": 0.11962224554039874,
+      "noise_fraction": 0.3453639383871942,
+      "clusters": 48,
+      "largest_cluster_fraction": 0.051268498942917545,
+      "examples": [
+        {
+          "id": "173",
+          "name": "Jawlensky Alexei",
+          "cluster": -1
+        },
+        {
+          "id": "187",
+          "name": "Klimt Gustav",
+          "cluster": -1
+        },
+        {
+          "id": "301",
+          "name": "Picasso Pablo",
+          "cluster": -1
+        },
+        {
+          "id": "414",
+          "name": "Werefkin Marianne",
+          "cluster": -1
+        },
+        {
+          "id": "5",
+          "name": "Kandinsky Vassily",
+          "cluster": -1
+        },
+        {
+          "id": "6085",
+          "name": "Krabbé Hendrik Maarten",
+          "cluster": -1
+        }
+      ]
+    },
+    "transe": {
+      "validation_pair_f1": 0.10587777345270533,
+      "validation_precision": 0.3201883460859329,
+      "validation_recall": 0.0634254401305818,
+      "noise_fraction": 0.5357142857142857,
+      "clusters": 28,
+      "largest_cluster_fraction": 0.05942313500453035,
+      "examples": [
+        {
+          "id": "173",
+          "name": "Jawlensky Alexei",
+          "cluster": -1
+        },
+        {
+          "id": "187",
+          "name": "Klimt Gustav",
+          "cluster": -1
+        },
+        {
+          "id": "301",
+          "name": "Picasso Pablo",
+          "cluster": -1
+        },
+        {
+          "id": "414",
+          "name": "Werefkin Marianne",
+          "cluster": -1
+        },
+        {
+          "id": "5",
+          "name": "Kandinsky Vassily",
+          "cluster": -1
+        },
+        {
+          "id": "6085",
+          "name": "Krabbé Hendrik Maarten",
+          "cluster": 20
+        }
+      ]
+    },
+    "distmult": {
+      "validation_pair_f1": 0.07251436858784982,
+      "validation_precision": 0.06723107569721115,
+      "validation_recall": 0.07869884575026233,
+      "noise_fraction": 0.7733313198429478,
+      "clusters": 3,
+      "largest_cluster_fraction": 0.19729688915735427,
+      "examples": [
+        {
+          "id": "173",
+          "name": "Jawlensky Alexei",
+          "cluster": -1
+        },
+        {
+          "id": "187",
+          "name": "Klimt Gustav",
+          "cluster": -1
+        },
+        {
+          "id": "301",
+          "name": "Picasso Pablo",
+          "cluster": -1
+        },
+        {
+          "id": "414",
+          "name": "Werefkin Marianne",
+          "cluster": -1
+        },
+        {
+          "id": "5",
+          "name": "Kandinsky Vassily",
+          "cluster": -1
+        },
+        {
+          "id": "6085",
+          "name": "Krabbé Hendrik Maarten",
+          "cluster": -1
+        }
+      ]
+    },
+    "complex": {
+      "validation_pair_f1": 0.10520311806831865,
+      "validation_precision": 0.07223358426526261,
+      "validation_recall": 0.19354086510434884,
+      "noise_fraction": 0.5856991845363938,
+      "clusters": 4,
+      "largest_cluster_fraction": 0.1842343702808819,
+      "examples": [
+        {
+          "id": "173",
+          "name": "Jawlensky Alexei",
+          "cluster": -1
+        },
+        {
+          "id": "187",
+          "name": "Klimt Gustav",
+          "cluster": -1
+        },
+        {
+          "id": "301",
+          "name": "Picasso Pablo",
+          "cluster": 3
+        },
+        {
+          "id": "414",
+          "name": "Werefkin Marianne",
+          "cluster": -1
+        },
+        {
+          "id": "5",
+          "name": "Kandinsky Vassily",
+          "cluster": -1
+        },
+        {
+          "id": "6085",
+          "name": "Krabbé Hendrik Maarten",
+          "cluster": 1
+        }
+      ]
+    }
+  },
+  "rotate_variants": [
+    {
+      "min_cluster_size": 10,
+      "min_samples": 1,
+      "epsilon": 0.0,
+      "validation_pair_f1": 0.1553697982918408,
+      "validation_precision": 0.35199670646356523,
+      "validation_recall": 0.09968520461699895,
+      "noise_fraction": 0.24539414074297794,
+      "clusters": 183,
+      "largest_cluster_fraction": 0.0405466626396859,
+      "examples": [
+        {
+          "id": "173",
+          "name": "Jawlensky Alexei",
+          "cluster": -1
+        },
+        {
+          "id": "187",
+          "name": "Klimt Gustav",
+          "cluster": -1
+        },
+        {
+          "id": "301",
+          "name": "Picasso Pablo",
+          "cluster": -1
+        },
+        {
+          "id": "414",
+          "name": "Werefkin Marianne",
+          "cluster": -1
+        },
+        {
+          "id": "5",
+          "name": "Kandinsky Vassily",
+          "cluster": -1
+        },
+        {
+          "id": "6085",
+          "name": "Krabbé Hendrik Maarten",
+          "cluster": 19
+        }
+      ],
+      "ari_against_published": 0.5095731991977392,
+      "seconds": 5.261
+    },
+    {
+      "min_cluster_size": 10,
+      "min_samples": 3,
+      "epsilon": 0.0,
+      "validation_pair_f1": 0.10207115251213952,
+      "validation_precision": 0.34015852047556144,
+      "validation_recall": 0.06004430453538533,
+      "noise_fraction": 0.31319842947749926,
+      "clusters": 148,
+      "largest_cluster_fraction": 0.037526427061310784,
+      "examples": [
+        {
+          "id": "173",
+          "name": "Jawlensky Alexei",
+          "cluster": -1
+        },
+        {
+          "id": "187",
+          "name": "Klimt Gustav",
+          "cluster": -1
+        },
+        {
+          "id": "301",
+          "name": "Picasso Pablo",
+          "cluster": -1
+        },
+        {
+          "id": "414",
+          "name": "Werefkin Marianne",
+          "cluster": -1
+        },
+        {
+          "id": "5",
+          "name": "Kandinsky Vassily",
+          "cluster": -1
+        },
+        {
+          "id": "6085",
+          "name": "Krabbé Hendrik Maarten",
+          "cluster": 12
+        }
+      ],
+      "ari_against_published": 0.5987089561641202,
+      "seconds": 4.417
+    },
+    {
+      "min_cluster_size": 20,
+      "min_samples": 1,
+      "epsilon": 0.0,
+      "validation_pair_f1": 0.16497728067109402,
+      "validation_precision": 0.329264039065225,
+      "validation_recall": 0.11006179316777429,
+      "noise_fraction": 0.26849894291754756,
+      "clusters": 109,
+      "largest_cluster_fraction": 0.041603745092117186,
+      "examples": [
+        {
+          "id": "173",
+          "name": "Jawlensky Alexei",
+          "cluster": -1
+        },
+        {
+          "id": "187",
+          "name": "Klimt Gustav",
+          "cluster": -1
+        },
+        {
+          "id": "301",
+          "name": "Picasso Pablo",
+          "cluster": -1
+        },
+        {
+          "id": "414",
+          "name": "Werefkin Marianne",
+          "cluster": -1
+        },
+        {
+          "id": "5",
+          "name": "Kandinsky Vassily",
+          "cluster": -1
+        },
+        {
+          "id": "6085",
+          "name": "Krabbé Hendrik Maarten",
+          "cluster": 7
+        }
+      ],
+      "ari_against_published": 0.6146901096922179,
+      "seconds": 5.322
+    },
+    {
+      "min_cluster_size": 20,
+      "min_samples": 3,
+      "epsilon": 0.0,
+      "validation_pair_f1": 0.12260967379077616,
+      "validation_precision": 0.3127690100430416,
+      "validation_recall": 0.07625043721580972,
+      "noise_fraction": 0.31131078224101477,
+      "clusters": 102,
+      "largest_cluster_fraction": 0.043566898218061006,
+      "examples": [
+        {
+          "id": "173",
+          "name": "Jawlensky Alexei",
+          "cluster": -1
+        },
+        {
+          "id": "187",
+          "name": "Klimt Gustav",
+          "cluster": -1
+        },
+        {
+          "id": "301",
+          "name": "Picasso Pablo",
+          "cluster": -1
+        },
+        {
+          "id": "414",
+          "name": "Werefkin Marianne",
+          "cluster": -1
+        },
+        {
+          "id": "5",
+          "name": "Kandinsky Vassily",
+          "cluster": -1
+        },
+        {
+          "id": "6085",
+          "name": "Krabbé Hendrik Maarten",
+          "cluster": 7
+        }
+      ],
+      "ari_against_published": 0.6761697478858967,
+      "seconds": 4.404
+    },
+    {
+      "min_cluster_size": 20,
+      "min_samples": 5,
+      "epsilon": 0.0,
+      "validation_pair_f1": 0.12900240607070146,
+      "validation_precision": 0.31269627635711084,
+      "validation_recall": 0.08126384516730792,
+      "noise_fraction": 0.3344155844155844,
+      "clusters": 82,
+      "largest_cluster_fraction": 0.04220779220779221,
+      "examples": [
+        {
+          "id": "173",
+          "name": "Jawlensky Alexei",
+          "cluster": -1
+        },
+        {
+          "id": "187",
+          "name": "Klimt Gustav",
+          "cluster": -1
+        },
+        {
+          "id": "301",
+          "name": "Picasso Pablo",
+          "cluster": -1
+        },
+        {
+          "id": "414",
+          "name": "Werefkin Marianne",
+          "cluster": -1
+        },
+        {
+          "id": "5",
+          "name": "Kandinsky Vassily",
+          "cluster": -1
+        },
+        {
+          "id": "6085",
+          "name": "Krabbé Hendrik Maarten",
+          "cluster": -1
+        }
+      ],
+      "ari_against_published": 0.8100519873545311,
+      "seconds": 4.572
+    },
+    {
+      "min_cluster_size": 30,
+      "min_samples": 1,
+      "epsilon": 0.0,
+      "validation_pair_f1": 0.18218987652301905,
+      "validation_precision": 0.30503833515881706,
+      "validation_recall": 0.12988224320858108,
+      "noise_fraction": 0.2786167321051042,
+      "clusters": 81,
+      "largest_cluster_fraction": 0.046134098459679855,
+      "examples": [
+        {
+          "id": "173",
+          "name": "Jawlensky Alexei",
+          "cluster": -1
+        },
+        {
+          "id": "187",
+          "name": "Klimt Gustav",
+          "cluster": -1
+        },
+        {
+          "id": "301",
+          "name": "Picasso Pablo",
+          "cluster": -1
+        },
+        {
+          "id": "414",
+          "name": "Werefkin Marianne",
+          "cluster": -1
+        },
+        {
+          "id": "5",
+          "name": "Kandinsky Vassily",
+          "cluster": -1
+        },
+        {
+          "id": "6085",
+          "name": "Krabbé Hendrik Maarten",
+          "cluster": 3
+        }
+      ],
+      "ari_against_published": 0.6592041847780811,
+      "seconds": 6.01
+    },
+    {
+      "min_cluster_size": 30,
+      "min_samples": 3,
+      "epsilon": 0.0,
+      "validation_pair_f1": 0.16321025122239083,
+      "validation_precision": 0.29467275494672757,
+      "validation_recall": 0.11285997435000583,
+      "noise_fraction": 0.3314708547266687,
+      "clusters": 67,
+      "largest_cluster_fraction": 0.043566898218061006,
+      "examples": [
+        {
+          "id": "173",
+          "name": "Jawlensky Alexei",
+          "cluster": -1
+        },
+        {
+          "id": "187",
+          "name": "Klimt Gustav",
+          "cluster": -1
+        },
+        {
+          "id": "301",
+          "name": "Picasso Pablo",
+          "cluster": -1
+        },
+        {
+          "id": "414",
+          "name": "Werefkin Marianne",
+          "cluster": -1
+        },
+        {
+          "id": "5",
+          "name": "Kandinsky Vassily",
+          "cluster": -1
+        },
+        {
+          "id": "6085",
+          "name": "Krabbé Hendrik Maarten",
+          "cluster": 2
+        }
+      ],
+      "ari_against_published": 0.7665782044925592,
+      "seconds": 5.478
+    },
+    {
+      "min_cluster_size": 30,
+      "min_samples": 5,
+      "epsilon": 0.0,
+      "validation_pair_f1": 0.1298869742449509,
+      "validation_precision": 0.3161930536761389,
+      "validation_recall": 0.08173020869767984,
+      "noise_fraction": 0.35608577469042585,
+      "clusters": 65,
+      "largest_cluster_fraction": 0.04220779220779221,
+      "examples": [
+        {
+          "id": "173",
+          "name": "Jawlensky Alexei",
+          "cluster": -1
+        },
+        {
+          "id": "187",
+          "name": "Klimt Gustav",
+          "cluster": -1
+        },
+        {
+          "id": "301",
+          "name": "Picasso Pablo",
+          "cluster": -1
+        },
+        {
+          "id": "414",
+          "name": "Werefkin Marianne",
+          "cluster": -1
+        },
+        {
+          "id": "5",
+          "name": "Kandinsky Vassily",
+          "cluster": -1
+        },
+        {
+          "id": "6085",
+          "name": "Krabbé Hendrik Maarten",
+          "cluster": -1
+        }
+      ],
+      "ari_against_published": 0.8358763487148198,
+      "seconds": 5.333
+    },
+    {
+      "min_cluster_size": 50,
+      "min_samples": 1,
+      "epsilon": 0.0,
+      "validation_pair_f1": 0.21785421785421785,
+      "validation_precision": 0.26271604938271603,
+      "validation_recall": 0.18607904861839805,
+      "noise_fraction": 0.29485049833887045,
+      "clusters": 55,
+      "largest_cluster_fraction": 0.056629417094533376,
+      "examples": [
+        {
+          "id": "173",
+          "name": "Jawlensky Alexei",
+          "cluster": -1
+        },
+        {
+          "id": "187",
+          "name": "Klimt Gustav",
+          "cluster": -1
+        },
+        {
+          "id": "301",
+          "name": "Picasso Pablo",
+          "cluster": -1
+        },
+        {
+          "id": "414",
+          "name": "Werefkin Marianne",
+          "cluster": -1
+        },
+        {
+          "id": "5",
+          "name": "Kandinsky Vassily",
+          "cluster": -1
+        },
+        {
+          "id": "6085",
+          "name": "Krabbé Hendrik Maarten",
+          "cluster": 2
+        }
+      ],
+      "ari_against_published": 0.7649359918837028,
+      "seconds": 6.121
+    },
+    {
+      "min_cluster_size": 50,
+      "min_samples": 3,
+      "epsilon": 0.0,
+      "validation_pair_f1": 0.18095913064020788,
+      "validation_precision": 0.2787481804949054,
+      "validation_recall": 0.13396292409933544,
+      "noise_fraction": 0.3317728782845062,
+      "clusters": 51,
+      "largest_cluster_fraction": 0.05119299305345817,
+      "examples": [
+        {
+          "id": "173",
+          "name": "Jawlensky Alexei",
+          "cluster": -1
+        },
+        {
+          "id": "187",
+          "name": "Klimt Gustav",
+          "cluster": -1
+        },
+        {
+          "id": "301",
+          "name": "Picasso Pablo",
+          "cluster": -1
+        },
+        {
+          "id": "414",
+          "name": "Werefkin Marianne",
+          "cluster": -1
+        },
+        {
+          "id": "5",
+          "name": "Kandinsky Vassily",
+          "cluster": -1
+        },
+        {
+          "id": "6085",
+          "name": "Krabbé Hendrik Maarten",
+          "cluster": 2
+        }
+      ],
+      "ari_against_published": 0.8491844887424481,
+      "seconds": 5.327
+    },
+    {
+      "min_cluster_size": 50,
+      "min_samples": 5,
+      "epsilon": 0.0,
+      "validation_pair_f1": 0.1641994078578859,
+      "validation_precision": 0.261734693877551,
+      "validation_recall": 0.11962224554039874,
+      "noise_fraction": 0.3453639383871942,
+      "clusters": 48,
+      "largest_cluster_fraction": 0.051268498942917545,
+      "examples": [
+        {
+          "id": "173",
+          "name": "Jawlensky Alexei",
+          "cluster": -1
+        },
+        {
+          "id": "187",
+          "name": "Klimt Gustav",
+          "cluster": -1
+        },
+        {
+          "id": "301",
+          "name": "Picasso Pablo",
+          "cluster": -1
+        },
+        {
+          "id": "414",
+          "name": "Werefkin Marianne",
+          "cluster": -1
+        },
+        {
+          "id": "5",
+          "name": "Kandinsky Vassily",
+          "cluster": -1
+        },
+        {
+          "id": "6085",
+          "name": "Krabbé Hendrik Maarten",
+          "cluster": -1
+        }
+      ],
+      "ari_against_published": 1.0,
+      "seconds": 4.672
+    },
+    {
+      "min_cluster_size": 50,
+      "min_samples": 10,
+      "epsilon": 0.0,
+      "validation_pair_f1": 0.13151886016987852,
+      "validation_precision": 0.30354131534569984,
+      "validation_recall": 0.08394543546694648,
+      "noise_fraction": 0.3819087888855331,
+      "clusters": 48,
+      "largest_cluster_fraction": 0.04628511023859861,
+      "examples": [
+        {
+          "id": "173",
+          "name": "Jawlensky Alexei",
+          "cluster": -1
+        },
+        {
+          "id": "187",
+          "name": "Klimt Gustav",
+          "cluster": -1
+        },
+        {
+          "id": "301",
+          "name": "Picasso Pablo",
+          "cluster": -1
+        },
+        {
+          "id": "414",
+          "name": "Werefkin Marianne",
+          "cluster": -1
+        },
+        {
+          "id": "5",
+          "name": "Kandinsky Vassily",
+          "cluster": -1
+        },
+        {
+          "id": "6085",
+          "name": "Krabbé Hendrik Maarten",
+          "cluster": -1
+        }
+      ],
+      "ari_against_published": 0.8439701152659731,
+      "seconds": 4.359
+    },
+    {
+      "min_cluster_size": 75,
+      "min_samples": 5,
+      "epsilon": 0.0,
+      "validation_pair_f1": 0.17314568276911374,
+      "validation_precision": 0.2491243432574431,
+      "validation_recall": 0.13268042439081265,
+      "noise_fraction": 0.346723044397463,
+      "clusters": 38,
+      "largest_cluster_fraction": 0.06357595892479613,
+      "examples": [
+        {
+          "id": "173",
+          "name": "Jawlensky Alexei",
+          "cluster": -1
+        },
+        {
+          "id": "187",
+          "name": "Klimt Gustav",
+          "cluster": -1
+        },
+        {
+          "id": "301",
+          "name": "Picasso Pablo",
+          "cluster": -1
+        },
+        {
+          "id": "414",
+          "name": "Werefkin Marianne",
+          "cluster": -1
+        },
+        {
+          "id": "5",
+          "name": "Kandinsky Vassily",
+          "cluster": -1
+        },
+        {
+          "id": "6085",
+          "name": "Krabbé Hendrik Maarten",
+          "cluster": -1
+        }
+      ],
+      "ari_against_published": 0.8893189622452005,
+      "seconds": 4.584
+    },
+    {
+      "min_cluster_size": 50,
+      "min_samples": 5,
+      "epsilon": 0.025,
+      "validation_pair_f1": 0.1641994078578859,
+      "validation_precision": 0.261734693877551,
+      "validation_recall": 0.11962224554039874,
+      "noise_fraction": 0.3453639383871942,
+      "clusters": 48,
+      "largest_cluster_fraction": 0.051268498942917545,
+      "examples": [
+        {
+          "id": "173",
+          "name": "Jawlensky Alexei",
+          "cluster": -1
+        },
+        {
+          "id": "187",
+          "name": "Klimt Gustav",
+          "cluster": -1
+        },
+        {
+          "id": "301",
+          "name": "Picasso Pablo",
+          "cluster": -1
+        },
+        {
+          "id": "414",
+          "name": "Werefkin Marianne",
+          "cluster": -1
+        },
+        {
+          "id": "5",
+          "name": "Kandinsky Vassily",
+          "cluster": -1
+        },
+        {
+          "id": "6085",
+          "name": "Krabbé Hendrik Maarten",
+          "cluster": -1
+        }
+      ],
+      "ari_against_published": 1.0,
+      "seconds": 4.516
+    },
+    {
+      "min_cluster_size": 50,
+      "min_samples": 5,
+      "epsilon": 0.05,
+      "validation_pair_f1": 0.1641994078578859,
+      "validation_precision": 0.261734693877551,
+      "validation_recall": 0.11962224554039874,
+      "noise_fraction": 0.3453639383871942,
+      "clusters": 48,
+      "largest_cluster_fraction": 0.051268498942917545,
+      "examples": [
+        {
+          "id": "173",
+          "name": "Jawlensky Alexei",
+          "cluster": -1
+        },
+        {
+          "id": "187",
+          "name": "Klimt Gustav",
+          "cluster": -1
+        },
+        {
+          "id": "301",
+          "name": "Picasso Pablo",
+          "cluster": -1
+        },
+        {
+          "id": "414",
+          "name": "Werefkin Marianne",
+          "cluster": -1
+        },
+        {
+          "id": "5",
+          "name": "Kandinsky Vassily",
+          "cluster": -1
+        },
+        {
+          "id": "6085",
+          "name": "Krabbé Hendrik Maarten",
+          "cluster": -1
+        }
+      ],
+      "ari_against_published": 1.0,
+      "seconds": 4.662
+    },
+    {
+      "min_cluster_size": 50,
+      "min_samples": 5,
+      "epsilon": 0.1,
+      "validation_pair_f1": 0.1641994078578859,
+      "validation_precision": 0.261734693877551,
+      "validation_recall": 0.11962224554039874,
+      "noise_fraction": 0.3453639383871942,
+      "clusters": 48,
+      "largest_cluster_fraction": 0.051268498942917545,
+      "examples": [
+        {
+          "id": "173",
+          "name": "Jawlensky Alexei",
+          "cluster": -1
+        },
+        {
+          "id": "187",
+          "name": "Klimt Gustav",
+          "cluster": -1
+        },
+        {
+          "id": "301",
+          "name": "Picasso Pablo",
+          "cluster": -1
+        },
+        {
+          "id": "414",
+          "name": "Werefkin Marianne",
+          "cluster": -1
+        },
+        {
+          "id": "5",
+          "name": "Kandinsky Vassily",
+          "cluster": -1
+        },
+        {
+          "id": "6085",
+          "name": "Krabbé Hendrik Maarten",
+          "cluster": -1
+        }
+      ],
+      "ari_against_published": 1.0,
+      "seconds": 4.609
+    }
+  ],
+  "noise_neighbours": [
+    {
+      "id": "173",
+      "name": "Jawlensky Alexei",
+      "cluster": -1,
+      "nearest_5_member_clusters": [
+        {
+          "cluster": 29,
+          "mean_distance": 0.5041947522073178,
+          "nearest_artist": "La Fresnaye Roger de"
+        },
+        {
+          "cluster": 39,
+          "mean_distance": 0.5433755259473144,
+          "nearest_artist": "Volokydin Pavel"
+        },
+        {
+          "cluster": 43,
+          "mean_distance": 0.615893905119331,
+          "nearest_artist": "Rosenkranz Friedrich"
+        }
+      ],
+      "soft_membership_total": 0.6773500453960524,
+      "soft_top_clusters": [
+        {
+          "cluster": 39,
+          "weight": 0.028444832803597553
+        },
+        {
+          "cluster": 29,
+          "weight": 0.025588914069713
+        },
+        {
+          "cluster": 36,
+          "weight": 0.02507947512304029
+        }
+      ]
+    },
+    {
+      "id": "187",
+      "name": "Klimt Gustav",
+      "cluster": -1,
+      "nearest_5_member_clusters": [
+        {
+          "cluster": 46,
+          "mean_distance": 0.5166806342613818,
+          "nearest_artist": "Steiner-Prag Hugo"
+        },
+        {
+          "cluster": 44,
+          "mean_distance": 0.5638577896786516,
+          "nearest_artist": "Langhein Carl"
+        },
+        {
+          "cluster": 45,
+          "mean_distance": 0.6039850539551539,
+          "nearest_artist": "Bauer Richard Erwin"
+        }
+      ],
+      "soft_membership_total": 0.9107288190068229,
+      "soft_top_clusters": [
+        {
+          "cluster": 46,
+          "weight": 0.040230862804720185
+        },
+        {
+          "cluster": 44,
+          "weight": 0.0348864710664284
+        },
+        {
+          "cluster": 45,
+          "weight": 0.0346764714620982
+        }
+      ]
+    },
+    {
+      "id": "301",
+      "name": "Picasso Pablo",
+      "cluster": -1,
+      "nearest_5_member_clusters": [
+        {
+          "cluster": 29,
+          "mean_distance": 0.30615385811028306,
+          "nearest_artist": "Manolo "
+        },
+        {
+          "cluster": 46,
+          "mean_distance": 0.5340877158363148,
+          "nearest_artist": "Boche Oswald"
+        },
+        {
+          "cluster": 33,
+          "mean_distance": 0.6061674396309936,
+          "nearest_artist": "Nocq Henry"
+        }
+      ],
+      "soft_membership_total": 0.7022306010571253,
+      "soft_top_clusters": [
+        {
+          "cluster": 29,
+          "weight": 0.03989556611866845
+        },
+        {
+          "cluster": 39,
+          "weight": 0.023969806141781413
+        },
+        {
+          "cluster": 33,
+          "weight": 0.02333302107176006
+        }
+      ]
+    },
+    {
+      "id": "414",
+      "name": "Werefkin Marianne",
+      "cluster": -1,
+      "nearest_5_member_clusters": [
+        {
+          "cluster": 43,
+          "mean_distance": 0.4361341414552026,
+          "nearest_artist": "Rosenkranz Friedrich"
+        },
+        {
+          "cluster": 46,
+          "mean_distance": 0.5156730763343506,
+          "nearest_artist": "Buchs Raymond"
+        },
+        {
+          "cluster": 39,
+          "mean_distance": 0.5176960123543654,
+          "nearest_artist": "Volodkin Pavel"
+        }
+      ],
+      "soft_membership_total": 0.6797739257802154,
+      "soft_top_clusters": [
+        {
+          "cluster": 43,
+          "weight": 0.0319452894537631
+        },
+        {
+          "cluster": 39,
+          "weight": 0.03045458975919384
+        },
+        {
+          "cluster": 29,
+          "weight": 0.02121427772317861
+        }
+      ]
+    },
+    {
+      "id": "5",
+      "name": "Kandinsky Vassily",
+      "cluster": -1,
+      "nearest_5_member_clusters": [
+        {
+          "cluster": 29,
+          "mean_distance": 0.5432079701141506,
+          "nearest_artist": "Bacqué André"
+        },
+        {
+          "cluster": 36,
+          "mean_distance": 0.5454686372756546,
+          "nearest_artist": "Humblot Henriette"
+        },
+        {
+          "cluster": 37,
+          "mean_distance": 0.5800359312473716,
+          "nearest_artist": "Llyod Mary Constance"
+        }
+      ],
+      "soft_membership_total": 0.817622750148654,
+      "soft_top_clusters": [
+        {
+          "cluster": 36,
+          "weight": 0.03363826395617212
+        },
+        {
+          "cluster": 37,
+          "weight": 0.028150937937753487
+        },
+        {
+          "cluster": 29,
+          "weight": 0.028037879242916435
+        }
+      ]
+    },
+    {
+      "id": "6085",
+      "name": "Krabbé Hendrik Maarten",
+      "cluster": -1,
+      "nearest_5_member_clusters": [
+        {
+          "cluster": 5,
+          "mean_distance": 0.4004507512037508,
+          "nearest_artist": "Lückens G. H."
+        },
+        {
+          "cluster": 0,
+          "mean_distance": 0.4464478419397026,
+          "nearest_artist": "Smith Hobbe"
+        },
+        {
+          "cluster": 2,
+          "mean_distance": 0.5174104563924105,
+          "nearest_artist": "Beek Bernardus Antonie van"
+        }
+      ],
+      "soft_membership_total": 0.6846998686785539,
+      "soft_top_clusters": [
+        {
+          "cluster": 0,
+          "weight": 0.0375803119583063
+        },
+        {
+          "cluster": 5,
+          "weight": 0.030235167543036564
+        },
+        {
+          "cluster": 2,
+          "weight": 0.030207956484431694
+        }
+      ]
+    }
+  ],
+  "protected_sha256": {
+    "models\\manifest.json": "4cb66250c2c6f8627a5ebba167d37e597ac1de1d23f8917c65fcfbc78ced0234",
+    "models\\rotate\\artist_embeddings.npy": "280836c2bb33303a76f1be7cbb9b33ad04eed0d0f4f2078d9b37b656dd642a2a",
+    "models\\rotate\\artist_clusters.parquet": "d7654a88ce953172ac95cae19d30ef12b7c3dc4efe6e2dcfa420d51f7d7d76cf",
+    "models\\transe\\artist_embeddings.npy": "df1e44db8751a644fc7c991f8c61101eb377ef94e6fa6acd9dd91afaae1aae3b",
+    "models\\transe\\artist_clusters.parquet": "c6bde2697f39495457511d36f9afdbe7cd4f4d83f69325586d4c55cf43b0a78f",
+    "models\\distmult\\artist_embeddings.npy": "dc2e47bf8f8679af75f19985d0e7b405ff7c59a1d3e144031b5784aef77d7e07",
+    "models\\distmult\\artist_clusters.parquet": "4927739578fce2bef4e134166a6c4525418a63c2f6e2bd0e626b9b707feaaaa4",
+    "models\\complex\\artist_embeddings.npy": "a4097a2dd72df0a1b00fb6ad12e26996f5860565945a9617b4bcd2fc3f80684c",
+    "models\\complex\\artist_clusters.parquet": "c0defe34c63a9718367df335302702d4452bf5aa3c44549e94b75d1ae56d9740"
+  },
+  "soft_clustering_warnings": [],
+  "soft_clustering_nonfinite": 0,
+  "published_models_unchanged": true
+}

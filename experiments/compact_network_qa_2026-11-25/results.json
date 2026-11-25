@@ -1,0 +1,21 @@
+{
+  "all_checks_passed": true,
+  "direct_entities": 3300,
+  "direct_relationships": 8391,
+  "entity_types": {
+    "Artist": 2649,
+    "Exhibition": 57,
+    "Group": 5,
+    "Item": 589
+  },
+  "direct_pages_verified": 33,
+  "page_size": 100,
+  "selected_exhibition": "2. Deutsche Künstlerbund Ausstellung",
+  "further_entities": 339,
+  "further_relationships": 339,
+  "further_pages_verified": 4,
+  "picasso_further_entities": 1529,
+  "picasso_further_relationships": 3816,
+  "picasso_further_pages_verified": 16,
+  "seconds_including_reference_queries": 10.63
+}

@@ -48,7 +48,7 @@
     auto;
   grid-template-areas:
     "explorerFilters explorerMap explorerDetails"
-    "explorerResults explorerResults explorerResults";
+    "explorerFilters explorerResults explorerDetails";
 }
 
 .explorer-filters-panel {
@@ -59,6 +59,13 @@
 .explorer-filters-panel > div {
   height: 100%;
   overflow-y: auto;
+}
+
+.explorer-grid--artist .explorer-filters-panel {
+  position: sticky;
+  top: 8px;
+  align-self: start;
+  height: calc(100vh - 24px);
 }
 
 .explorer-map-panel {
@@ -140,8 +147,8 @@
       auto;
     grid-template-areas:
       "explorerFilters explorerMap"
-      "explorerDetails explorerDetails"
-      "explorerResults explorerResults";
+      "explorerFilters explorerResults"
+      "explorerDetails explorerDetails";
   }
 }
 
@@ -162,6 +169,11 @@
   .explorer-filters-panel,
   .explorer-details-panel {
     max-height: none;
+  }
+
+  .explorer-grid--artist .explorer-filters-panel {
+    position: static;
+    height: auto;
   }
 
   .artist-inspection-visual-grid {

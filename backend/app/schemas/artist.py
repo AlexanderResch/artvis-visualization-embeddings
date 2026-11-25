@@ -65,6 +65,7 @@ class ArtistInspectionLink(BaseModel):
     target: str
     relation: str
     depth: int
+    count: int = 1
 
 
 class CountItem(BaseModel):
@@ -115,8 +116,16 @@ class InspectionArtist(BaseModel):
     properties: dict[str, Any] = Field(default_factory=dict)
 
 
+class EgoCoverage(BaseModel):
+    node_limit: int
+    direct_neighbor_count: int
+    direct_relationship_count: int
+    direct_neighbor_type_counts: list[CountItem] = Field(default_factory=list)
+
+
 class EgoResponse(BaseModel):
     depth: int
+    coverage: EgoCoverage | None = None
     nodes: list[ArtistInspectionNode] = Field(default_factory=list)
     links: list[ArtistInspectionLink] = Field(default_factory=list)
     node_type_counts: list[CountItem] = Field(default_factory=list)
@@ -135,3 +144,36 @@ class ArtistInspectionResponse(BaseModel):
     exhibitions: list[ArtistExhibition] = Field(default_factory=list)
     timeline: TimelineResponse
     note: str
+
+
+class RecordedRelationship(BaseModel):
+    type: str
+    direction: str
+    count: int
+
+
+class RelatedEntity(BaseModel):
+    node: ArtistInspectionNode
+    relationship_count: int
+    relationships: list[RecordedRelationship]
+
+
+class RelationshipGroup(CountItem):
+    relationship_count: int
+    relationships: list[RecordedRelationship]
+
+
+class RelationshipPage(BaseModel):
+    artist_id: str
+    source: ArtistInspectionNode
+    entity_total: int
+    relationship_total: int
+    matching_entities: int
+    matching_relationships: int
+    groups: list[RelationshipGroup] = Field(default_factory=list)
+    entity_type_counts: list[CountItem]
+    relationship_types: list[str]
+    page: int
+    page_size: int
+    page_count: int
+    entries: list[RelatedEntity]

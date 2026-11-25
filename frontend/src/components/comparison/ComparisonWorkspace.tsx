@@ -143,7 +143,7 @@ export function ComparisonWorkspace({
 
             <VisualizationSection
                 title="Connecting paths"
-                description="Inspect all shortest paths or simple paths containing 2 to 5 relationships, with a separate result quota for each length."
+                description="Inspect shortest paths, including direct connections, or simple paths containing 1 to 5 relationships. Each length has a separate result quota."
             >
                 <ComparisonPathExplorer
                     artistAId={comparison.artist_a.id}

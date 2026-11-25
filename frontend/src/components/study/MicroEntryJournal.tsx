@@ -27,6 +27,7 @@ import {
 } from "../../api/microEntriesApi";
 import {
     MICRO_ENTRY_VIEWS,
+    microEntryViewGroup,
     type MicroEntry,
     type MicroEntryContext,
 } from "../../types/microEntry";
@@ -344,15 +345,18 @@ export function MicroEntryJournal({
 
                         <Autocomplete
                             multiple
-                            options={[...MICRO_ENTRY_VIEWS]}
+                            freeSolo
+                            filterSelectedOptions
+                            options={[...MICRO_ENTRY_VIEWS, ...views.filter((view) => !MICRO_ENTRY_VIEWS.includes(view))]}
+                            groupBy={microEntryViewGroup}
                             value={views}
                             onChange={(_, value) => setViews(value)}
                             renderInput={(params) => (
                                 <TextField
                                     {...params}
                                     required
-                                    label="Which view did you look at?"
-                                    helperText="Select one or more views."
+                                    label="Which views or controls helped you notice this?"
+                                    helperText="Select all that contributed. If a view is missing, type its name and press Enter."
                                     placeholder={views.length
                                         ? "Add another view"
                                         : "Choose views"}

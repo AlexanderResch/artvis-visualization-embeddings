@@ -4,8 +4,6 @@ import {
     AccordionSummary,
     Box,
     Button,
-    ButtonGroup,
-    Checkbox,
     Chip,
     FormControlLabel,
     MenuItem,
@@ -18,20 +16,13 @@ import {
 import type {
     ArtistEmbedding2D,
 } from "../../types/embedding";
-
-import type {
-    ArtistInspectionNodeTypeCount,
-} from "../../types/artistInspection";
+import type { ArtistNetworkController } from "../../hooks/useArtistNetwork";
+import { ArtistNetworkFilters } from "./ArtistNetworkFilters";
 
 import {
     clusterColor,
     clusterTextColor,
 } from "../../visualization/colors";
-
-import {
-    entityTypeColor,
-} from "../../visualization/entityColors";
-
 
 function artistLabel(
     artist: ArtistEmbedding2D,
@@ -102,6 +93,7 @@ const summarySx = {
 
 
 type ArtistInspectionSidebarProps = {
+    network: ArtistNetworkController;
     artist: ArtistEmbedding2D;
     similarityThreshold: number;
     onSimilarityThresholdChange: (
@@ -110,20 +102,6 @@ type ArtistInspectionSidebarProps = {
     similarArtistLimit: number;
     onSimilarArtistLimitChange: (
         value: number,
-    ) => void;
-    egoDepth: 1 | 2;
-    onEgoDepthChange: (
-        depth: 1 | 2,
-    ) => void;
-    nodeTypeCounts: ArtistInspectionNodeTypeCount[];
-    selectedNodeTypes: string[];
-    onSelectedNodeTypesChange: (
-        nodeTypes: string[],
-    ) => void;
-    relationshipTypeCounts: ArtistInspectionNodeTypeCount[];
-    selectedRelationshipTypes: string[];
-    onSelectedRelationshipTypesChange: (
-        relationshipTypes: string[],
     ) => void;
     timelineBinSize: 1 | 5 | 10;
     onTimelineBinSizeChange: (
@@ -139,19 +117,12 @@ type ArtistInspectionSidebarProps = {
 
 
 export function ArtistInspectionSidebar({
+                                            network,
                                             artist,
                                             similarityThreshold,
                                             onSimilarityThresholdChange,
                                             similarArtistLimit,
                                             onSimilarArtistLimitChange,
-                                            egoDepth,
-                                            onEgoDepthChange,
-                                            nodeTypeCounts,
-                                            selectedNodeTypes,
-                                            onSelectedNodeTypesChange,
-                                            relationshipTypeCounts,
-                                            selectedRelationshipTypes,
-                                            onSelectedRelationshipTypesChange,
                                             timelineBinSize,
                                             onTimelineBinSizeChange,
                                             showSurroundingClusters,
@@ -161,42 +132,6 @@ export function ArtistInspectionSidebar({
                                         }: ArtistInspectionSidebarProps) {
     const hasCluster =
         artist.cluster >= 0;
-
-    function toggleNodeType(
-        nodeType: string,
-    ) {
-        onSelectedNodeTypesChange(
-            selectedNodeTypes.includes(
-                nodeType,
-            )
-                ? selectedNodeTypes.filter(
-                    (item) =>
-                        item !== nodeType,
-                )
-                : [
-                    ...selectedNodeTypes,
-                    nodeType,
-                ],
-        );
-    }
-
-    function toggleRelationshipType(
-        relationshipType: string,
-    ) {
-        onSelectedRelationshipTypesChange(
-            selectedRelationshipTypes.includes(
-                relationshipType,
-            )
-                ? selectedRelationshipTypes.filter(
-                    (item) =>
-                        item !== relationshipType,
-                )
-                : [
-                    ...selectedRelationshipTypes,
-                    relationshipType,
-                ],
-        );
-    }
 
     return (
         <Box
@@ -298,10 +233,12 @@ export function ArtistInspectionSidebar({
                         variant="caption"
                         color="text.secondary"
                     >
-                        Active Artist filters remain applied to the embedding map and similar-Artist candidates. The ego network keeps the complete graph context so explanatory relationships are not hidden.
+                        Active Artist filters remain applied to the embedding map and similar-Artist candidates. The Artist network explores recorded relationships independently of these filters.
                     </Typography>
                 </Box>
             )}
+
+            <ArtistNetworkFilters network={network} />
 
             <Accordion
                 disableGutters
@@ -384,245 +321,7 @@ export function ArtistInspectionSidebar({
                 </AccordionDetails>
             </Accordion>
 
-            <Accordion
-                disableGutters
-                defaultExpanded
-                sx={accordionSx}
-            >
-                <AccordionSummary
-                    expandIcon={
-                        <ExpandIndicator />
-                    }
-                    sx={summarySx}
-                >
-                    <Typography
-                        variant="subtitle2"
-                        sx={{
-                            fontWeight: 700,
-                        }}
-                    >
-                        Ego network
-                    </Typography>
-                </AccordionSummary>
 
-                <AccordionDetails
-                    sx={{
-                        px: 1.25,
-                        pt: 1,
-                        pb: 1.25,
-                    }}
-                >
-                    <Typography
-                        variant="caption"
-                        color="text.secondary"
-                        sx={{
-                            display: "block",
-                            mb: 0.75,
-                        }}
-                    >
-                        Network depth
-                    </Typography>
-
-                    <ButtonGroup
-                        fullWidth
-                        size="small"
-                        sx={{
-                            mb: 1.25,
-                        }}
-                    >
-                        <Button
-                            variant={
-                                egoDepth === 1
-                                    ? "contained"
-                                    : "outlined"
-                            }
-                            onClick={() =>
-                                onEgoDepthChange(1)
-                            }
-                        >
-                            1 hop
-                        </Button>
-
-                        <Button
-                            variant={
-                                egoDepth === 2
-                                    ? "contained"
-                                    : "outlined"
-                            }
-                            onClick={() =>
-                                onEgoDepthChange(2)
-                            }
-                        >
-                            2 hops
-                        </Button>
-                    </ButtonGroup>
-
-                    <Typography
-                        variant="caption"
-                        color="text.secondary"
-                        sx={{
-                            display: "block",
-                            mb: 0.5,
-                        }}
-                    >
-                        Visible entity types
-                    </Typography>
-
-                    <Box
-                        sx={{
-                            display: "grid",
-                            gap: 0.25,
-                        }}
-                    >
-                        {nodeTypeCounts.map(
-                            (item) => (
-                                <FormControlLabel
-                                    key={item.type}
-                                    control={
-                                        <Checkbox
-                                            size="small"
-                                            checked={
-                                                selectedNodeTypes.includes(
-                                                    item.type,
-                                                )
-                                            }
-                                            onChange={() =>
-                                                toggleNodeType(
-                                                    item.type,
-                                                )
-                                            }
-                                            sx={{
-                                                color:
-                                                    entityTypeColor(
-                                                        item.type,
-                                                    ),
-                                                "&.Mui-checked": {
-                                                    color:
-                                                        entityTypeColor(
-                                                            item.type,
-                                                        ),
-                                                },
-                                            }}
-                                        />
-                                    }
-                                    label={
-                                        <Box
-                                            sx={{
-                                                display: "flex",
-                                                alignItems: "center",
-                                                justifyContent:
-                                                    "space-between",
-                                                gap: 1,
-                                                width: "100%",
-                                            }}
-                                        >
-                                            <Typography
-                                                variant="body2"
-                                            >
-                                                {item.type}
-                                            </Typography>
-
-                                            <Typography
-                                                variant="caption"
-                                                color="text.secondary"
-                                            >
-                                                {item.count.toLocaleString()}
-                                            </Typography>
-                                        </Box>
-                                    }
-                                    sx={{
-                                        m: 0,
-                                        width: "100%",
-                                        "& .MuiFormControlLabel-label": {
-                                            flex: 1,
-                                        },
-                                    }}
-                                />
-                            ),
-                        )}
-                    </Box>
-
-                    <Typography
-                        variant="caption"
-                        color="text.secondary"
-                        sx={{
-                            display: "block",
-                            mt: 1.25,
-                            mb: 0.5,
-                        }}
-                    >
-                        Visible relationship types
-                    </Typography>
-
-                    <Box
-                        sx={{
-                            display: "grid",
-                            gap: 0.25,
-                            maxHeight: 190,
-                            overflowY: "auto",
-                            pr: 0.25,
-                        }}
-                    >
-                        {relationshipTypeCounts.map(
-                            (item) => (
-                                <FormControlLabel
-                                    key={item.type}
-                                    control={
-                                        <Checkbox
-                                            size="small"
-                                            checked={
-                                                selectedRelationshipTypes.includes(
-                                                    item.type,
-                                                )
-                                            }
-                                            onChange={() =>
-                                                toggleRelationshipType(
-                                                    item.type,
-                                                )
-                                            }
-                                        />
-                                    }
-                                    label={
-                                        <Box
-                                            sx={{
-                                                display: "flex",
-                                                alignItems: "center",
-                                                justifyContent:
-                                                    "space-between",
-                                                gap: 1,
-                                                width: "100%",
-                                            }}
-                                        >
-                                            <Typography
-                                                variant="body2"
-                                                sx={{
-                                                    overflowWrap: "anywhere",
-                                                }}
-                                            >
-                                                {item.type}
-                                            </Typography>
-
-                                            <Typography
-                                                variant="caption"
-                                                color="text.secondary"
-                                            >
-                                                {item.count.toLocaleString()}
-                                            </Typography>
-                                        </Box>
-                                    }
-                                    sx={{
-                                        m: 0,
-                                        width: "100%",
-                                        "& .MuiFormControlLabel-label": {
-                                            flex: 1,
-                                        },
-                                    }}
-                                />
-                            ),
-                        )}
-                    </Box>
-                </AccordionDetails>
-            </Accordion>
 
             <Accordion
                 disableGutters

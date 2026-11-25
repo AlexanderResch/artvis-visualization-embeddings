@@ -32,7 +32,7 @@ import {
 } from "./ComparisonShortestPath";
 
 
-type MaximumHops = 2 | 3 | 4 | 5;
+type MaximumHops = 1 | 2 | 3 | 4 | 5;
 type PathMode = "shortest" | "all";
 
 
@@ -167,6 +167,9 @@ export function ComparisonPathExplorer({
         displayedPaths[selectedIndex]
         ?? displayedPaths[0]
         ?? null;
+    const displayedTruncatedLengths = result?.truncated_lengths.filter(
+        (length) => mode === "all" || length === result.shortest_hops,
+    ) ?? [];
 
     return (
         <Box>
@@ -219,12 +222,12 @@ export function ComparisonPathExplorer({
                             setSelectedIndex(0);
                         }}
                     >
-                        {[2, 3, 4, 5].map((value) => (
+                        {[1, 2, 3, 4, 5].map((value) => (
                             <MenuItem
                                 key={value}
                                 value={value}
                             >
-                                {value} relationships
+                                {value} {value === 1 ? "relationship" : "relationships"}
                             </MenuItem>
                         ))}
                     </Select>
@@ -246,18 +249,18 @@ export function ComparisonPathExplorer({
                                 key={length}
                                 size="small"
                                 variant="outlined"
-                                label={`${length} relationships: ${count}`}
+                                label={`${length} ${length === 1 ? "relationship" : "relationships"}: ${count}`}
                             />
                         ))}
-                        {result.truncated && (
+                        {displayedTruncatedLengths.length > 0 && (
                             <Chip
                                 size="small"
                                 color="warning"
                                 label={`Limit of ${result.limit_per_length} reached for length${
-                                    result.truncated_lengths.length === 1
+                                    displayedTruncatedLengths.length === 1
                                         ? ""
                                         : "s"
-                                } ${result.truncated_lengths.join(", ")}`}
+                                } ${displayedTruncatedLengths.join(", ")}`}
                             />
                         )}
                     </>
@@ -287,7 +290,7 @@ export function ComparisonPathExplorer({
             {!loading && !error && result && displayedPaths.length === 0 && (
                 <Box sx={{ p: 2 }}>
                     <Alert severity="info">
-                        No simple connecting path with 2 to {maximumHops} relationships was found.
+                        No simple connecting path with up to {maximumHops} {maximumHops === 1 ? "relationship" : "relationships"} was found.
                     </Alert>
                 </Box>
             )}
@@ -339,7 +342,7 @@ export function ComparisonPathExplorer({
                                         key={`${pathSummary(path)}-${index}`}
                                         value={index}
                                     >
-                                        Path {index + 1} · {path.hops} relationships · {pathSummary(path)}
+                                        Path {index + 1} · {path.hops} {path.hops === 1 ? "relationship" : "relationships"} · {pathSummary(path)}
                                     </MenuItem>
                                 ))}
                             </Select>
@@ -365,7 +368,7 @@ export function ComparisonPathExplorer({
                             variant="caption"
                             color="text.secondary"
                         >
-                            Path {selectedIndex + 1} of {displayedPaths.length} · {selectedPath.hops} relationships
+                            Path {selectedIndex + 1} of {displayedPaths.length} · {selectedPath.hops} {selectedPath.hops === 1 ? "relationship" : "relationships"}
                         </Typography>
                     </Box>
 

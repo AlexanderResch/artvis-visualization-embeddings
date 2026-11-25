@@ -1,4 +1,5 @@
 import { useAsyncResource } from "../hooks/useAsyncResource";
+import { useArtistNetwork } from "../hooks/useArtistNetwork";
 import { useEmbeddingModel } from "../context/EmbeddingModelContext";
 import {
     Alert,
@@ -12,16 +13,14 @@ import {
     useCallback,
     useEffect,
     useMemo,
-    useRef,
     useState,
 } from "react";
 
-import {
-    useSearchParams,
-} from "react-router";
+import { useExplorerNavigation } from "../hooks/useExplorerNavigation";
+import { configureClusterColors } from "../visualization/colors";
 
 import {
-    fetchArtistInspection,
+    fetchArtistInspectionDetails,
 } from "../api/artistInspectionApi";
 
 import {
@@ -178,23 +177,6 @@ function validClusterId(
 }
 
 
-function requestedMode(
-    value: string | null,
-): ExplorerMode | null {
-    if (
-        value === "overview"
-        || value === "cluster"
-        || value === "artist"
-        || value === "compare"
-        || value === "cluster-compare"
-    ) {
-        return value;
-    }
-
-    return null;
-}
-
-
 const EMPTY_SIMILAR_ARTISTS: SimilarArtist[] = [];
 
 export function ExplorerPage({
@@ -209,14 +191,6 @@ export function ExplorerPage({
     const embeddingModel = useEmbeddingModel().model;
 
     const [
-        searchParams,
-        setSearchParams,
-    ] = useSearchParams();
-
-    const initialSelectionAppliedRef =
-        useRef(false);
-
-    const [
         mode,
         setMode,
     ] = useState<ExplorerMode>(
@@ -227,6 +201,9 @@ export function ExplorerPage({
         mapResetRequestKey,
         setMapResetRequestKey,
     ] = useState(0);
+
+    const [selectionFocusKey, setSelectionFocusKey] = useState(0);
+    const requestSelectionFocus = useCallback(() => setSelectionFocusKey((key) => key + 1), []);
 
     const [
         data2D,
@@ -286,32 +263,9 @@ export function ExplorerPage({
         setSimilarArtistLimit,
     ] = useState(10);
 
-    const [
-        egoDepth,
-        setEgoDepth,
-    ] = useState<1 | 2>(2);
-
-    const [
-        selectedNodeTypes,
-        setSelectedNodeTypes,
-    ] = useState<string[]>([]);
-
-    const selectedNodeTypesArtistRef =
-        useRef<string | null>(null);
-
-    const availableNodeTypesRef =
-        useRef<string[]>([]);
-
-    const [
-        selectedRelationshipTypes,
-        setSelectedRelationshipTypes,
-    ] = useState<string[]>([]);
-
-    const selectedRelationshipTypesArtistRef =
-        useRef<string | null>(null);
-
-    const availableRelationshipTypesRef =
-        useRef<string[]>([]);
+    const [relationshipResetKey, setRelationshipResetKey] = useState(0);
+    const artistNetwork = useArtistNetwork(mode === "artist" ? explorer.selectedArtistId : null,
+        `${embeddingModel}:${explorer.selectedArtistId}:${relationshipResetKey}`);
 
     const [
         timelineBinSize,
@@ -356,6 +310,7 @@ export function ExplorerPage({
                          map,
                          dashboardOptions,
                      ]) => {
+                        configureClusterColors(map);
                         setData2D(map);
                         setOptions(
                             dashboardOptions,
@@ -392,256 +347,10 @@ export function ExplorerPage({
         [],
     );
 
-    useEffect(
-        () => {
-            if (
-                loading
-                || !options
-                || initialSelectionAppliedRef.current
-            ) {
-                return;
-            }
-
-            const requestedArtistId =
-                searchParams.get("artist");
-
-            const requestedComparisonArtistId =
-                searchParams.get("compare");
-
-            const requestedClusterValue =
-                searchParams.get("cluster");
-
-            const requestedComparisonClusterValue =
-                searchParams.get("cluster_b");
-
-            const requestedComparisonClusterId =
-                requestedComparisonClusterValue === null
-                    ? null
-                    : Number(requestedComparisonClusterValue);
-
-            const requestedClusterId =
-                requestedClusterValue === null
-                    ? null
-                    : Number(
-                        requestedClusterValue,
-                    );
-
-            const requestedView =
-                searchParams.get("view");
-
-            const modeFromUrl =
-                requestedMode(
-                    searchParams.get("mode"),
-                );
-
-            if (
-                requestedView === "2d"
-                || requestedView === "3d"
-            ) {
-                explorer.setViewMode(
-                    requestedView,
-                );
-            }
-
-            let resolvedArtist:
-                ArtistEmbedding2D | null =
-                null;
-
-            if (requestedArtistId) {
-                resolvedArtist =
-                    data2D.find(
-                        (artist) =>
-                            artist.id
-                            === requestedArtistId,
-                    )
-                    ?? null;
-
-                if (resolvedArtist) {
-                    explorer.setSelectedArtistId(
-                        resolvedArtist.id,
-                    );
-                    explorer.setSelectedClusterId(
-                        resolvedArtist.cluster,
-                    );
-                }
-            }
-
-            const resolvedComparisonArtist =
-                requestedComparisonArtistId
-                && requestedComparisonArtistId
-                !== resolvedArtist?.id
-                    ? data2D.find(
-                        (artist) =>
-                            artist.id
-                            === requestedComparisonArtistId,
-                    )
-                    ?? null
-                    : null;
-
-            setComparisonArtistId(
-                resolvedComparisonArtist?.id
-                ?? null,
-            );
-
-            const clusterFromUrlIsValid =
-                requestedClusterId !== null
-                && Number.isInteger(
-                    requestedClusterId,
-                )
-                && requestedClusterId >= 0;
-
-            const comparisonClusterFromUrlIsValid =
-                requestedComparisonClusterId !== null
-                && Number.isInteger(requestedComparisonClusterId)
-                && requestedComparisonClusterId >= 0
-                && requestedComparisonClusterId !== requestedClusterId;
-
-            setComparisonClusterId(
-                comparisonClusterFromUrlIsValid
-                    ? requestedComparisonClusterId
-                    : null,
-            );
-
-            if (
-                !resolvedArtist
-                && clusterFromUrlIsValid
-            ) {
-                explorer.setSelectedArtistId(
-                    null,
-                );
-                explorer.setSelectedClusterId(
-                    requestedClusterId,
-                );
-            }
-
-            if (
-                modeFromUrl === "compare"
-                && resolvedArtist
-                && resolvedComparisonArtist
-            ) {
-                setMode("compare");
-            } else if (
-                modeFromUrl === "cluster-compare"
-                && clusterFromUrlIsValid
-            ) {
-                setMode("cluster-compare");
-            } else if (
-                modeFromUrl
-                && modeFromUrl !== "compare"
-                && modeFromUrl !== "cluster-compare"
-            ) {
-                setMode(modeFromUrl);
-            } else if (resolvedArtist) {
-                setMode("overview");
-            } else if (clusterFromUrlIsValid) {
-                setMode("cluster");
-            } else {
-                setMode("overview");
-            }
-
-            initialSelectionAppliedRef.current =
-                true;
-        },
-        [
-            data2D,
-            explorer,
-            loading,
-            options,
-            searchParams,
-        ],
-    );
-
-    useEffect(
-        () => {
-            if (
-                !initialSelectionAppliedRef.current
-            ) {
-                return;
-            }
-
-            const next =
-                new URLSearchParams({ model: embeddingModel });
-
-            if (
-                explorer.selectedClusterId !== null
-                && explorer.selectedClusterId >= 0
-            ) {
-                next.set(
-                    "cluster",
-                    String(
-                        explorer.selectedClusterId,
-                    ),
-                );
-            }
-
-            if (explorer.selectedArtistId) {
-                next.set(
-                    "artist",
-                    explorer.selectedArtistId,
-                );
-            }
-
-            if (comparisonArtistId) {
-                next.set(
-                    "compare",
-                    comparisonArtistId,
-                );
-            }
-
-            if (
-                mode === "cluster-compare"
-                && comparisonClusterId !== null
-            ) {
-                next.set(
-                    "cluster_b",
-                    String(comparisonClusterId),
-                );
-            }
-
-            if (
-                mode !== "overview"
-                || explorer.selectedArtistId
-                || validClusterId(
-                    explorer.selectedClusterId,
-                ) !== null
-            ) {
-                next.set(
-                    "mode",
-                    mode,
-                );
-            }
-
-            if (explorer.viewMode === "3d") {
-                next.set(
-                    "view",
-                    "3d",
-                );
-            }
-
-            if (
-                next.toString()
-                !== searchParams.toString()
-            ) {
-                setSearchParams(
-                    next,
-                    {
-                        replace: true,
-                    },
-                );
-            }
-        },
-        [
-            comparisonArtistId,
-            comparisonClusterId,
-            explorer.selectedArtistId,
-            explorer.selectedClusterId,
-            explorer.viewMode,
-            embeddingModel,
-            mode,
-            searchParams,
-            setSearchParams,
-        ],
-    );
+    useExplorerNavigation({
+        artists: data2D, ready: !loading && options !== null, model: embeddingModel, explorer, mode,
+        comparisonArtistId, comparisonClusterId, setMode, setComparisonArtistId, setComparisonClusterId, setComparisonSelectionActive,
+    });
 
     const graphFiltersActive = explorer.selectedGroupIds.length > 0
         || explorer.selectedLocationIds.length > 0
@@ -728,113 +437,9 @@ export function ExplorerPage({
         ?? comparisonClusterResource.error ?? filteredComparisonResource.error;
 
     const artistId = explorer.selectedArtistId;
-    const loadArtistInspection = useCallback(async (signal: AbortSignal) => {
-        const response = await fetchArtistInspection(artistId!, egoDepth, 350, signal);
-        if (!signal.aborted) {
-        const availableTypes =
-            response.ego.node_type_counts.map(
-                (item) =>
-                    item.type,
-            );
-
-        const previousAvailableTypes =
-            availableNodeTypesRef.current;
-
-        const artistChanged =
-            selectedNodeTypesArtistRef.current
-            !== artistId;
-
-        setSelectedNodeTypes(
-            (current) => {
-                const previouslyAllSelected =
-                    previousAvailableTypes.length === 0
-                    || previousAvailableTypes.every(
-                        (nodeType) =>
-                            current.includes(
-                                nodeType,
-                            ),
-                    );
-
-                if (
-                    artistChanged
-                    || previouslyAllSelected
-                ) {
-                    return availableTypes;
-                }
-
-                const retained =
-                    current.filter(
-                        (nodeType) =>
-                            availableTypes.includes(
-                                nodeType,
-                            ),
-                    );
-
-                return retained.length > 0
-                    ? retained
-                    : availableTypes;
-            },
-        );
-
-        selectedNodeTypesArtistRef.current =
-            artistId;
-
-        availableNodeTypesRef.current =
-            availableTypes;
-
-        const availableRelationshipTypes =
-            response.ego.relationship_type_counts.map(
-                (item) =>
-                    item.type,
-            );
-
-        const previousAvailableRelationshipTypes =
-            availableRelationshipTypesRef.current;
-
-        const relationshipArtistChanged =
-            selectedRelationshipTypesArtistRef.current
-            !== artistId;
-
-        setSelectedRelationshipTypes(
-            (current) => {
-                const previouslyAllSelected =
-                    previousAvailableRelationshipTypes.length === 0
-                    || previousAvailableRelationshipTypes.every(
-                        (relationshipType) =>
-                            current.includes(
-                                relationshipType,
-                            ),
-                    );
-
-                if (
-                    relationshipArtistChanged
-                    || previouslyAllSelected
-                ) {
-                    return availableRelationshipTypes;
-                }
-
-                const retained =
-                    current.filter(
-                        (relationshipType) =>
-                            availableRelationshipTypes.includes(
-                                relationshipType,
-                            ),
-                    );
-
-                return retained.length > 0
-                    ? retained
-                    : availableRelationshipTypes;
-            },
-        );
-
-        selectedRelationshipTypesArtistRef.current =
-            artistId;
-
-        availableRelationshipTypesRef.current =
-            availableRelationshipTypes;
-        }
-        return response;
-    }, [artistId, egoDepth]);
+    const loadArtistInspection = useCallback(
+        (signal: AbortSignal) => fetchArtistInspectionDetails(artistId!, signal), [artistId],
+    );
     const artistResource = useAsyncResource(
         mode === "artist" && artistId ? loadArtistInspection : null,
     );
@@ -1461,17 +1066,13 @@ export function ExplorerPage({
                 }
 
                 if (mode === "compare") {
-                    return comparisonFocusData2D;
+                    return comparisonFocusData2D.length > 0
+                        ? comparisonFocusData2D
+                        : selectedArtist ? [selectedArtist] : [];
                 }
 
-                if (mode === "artist") {
-                    if (selectedClusterBoundary2D.length > 0) {
-                        return selectedClusterBoundary2D;
-                    }
-
-                    return selectedArtist
-                        ? [selectedArtist]
-                        : [];
+                if (selectedArtist) {
+                    return [selectedArtist];
                 }
 
                 if (mode === "cluster") {
@@ -1505,19 +1106,11 @@ export function ExplorerPage({
                     );
                 }
 
-                if (mode === "compare") {
+                if (mode === "compare" && comparisonFocusData3D.length > 0) {
                     return comparisonFocusData3D;
                 }
 
-                if (mode === "artist") {
-                    if (selectedClusterBoundary3D.length > 0) {
-                        return selectedClusterBoundary3D;
-                    }
-
-                    if (!selectedArtist || !data3D) {
-                        return [];
-                    }
-
+                if (selectedArtist && data3D) {
                     const selectedArtist3D =
                         data3D.find(
                             (artist) =>
@@ -1570,14 +1163,14 @@ export function ExplorerPage({
         useMemo(
             () =>
                 new Map(
-                    data2D.map(
+                    overviewData2D.map(
                         (artist) => [
                             String(artist.id),
                             artist.cluster,
                         ] as const,
                     ),
                 ),
-            [data2D],
+            [overviewData2D],
         );
 
 
@@ -1731,6 +1324,7 @@ export function ExplorerPage({
     function selectCluster(
         clusterId: number | null,
     ) {
+        requestSelectionFocus();
         explorer.setSelectedArtistId(null);
         explorer.setSelectedClusterId(
             clusterId,
@@ -1804,7 +1398,7 @@ export function ExplorerPage({
         useCallback(
             (artistId: string) => {
                 const artist =
-                    data2D.find(
+                    overviewData2D.find(
                         (candidate) =>
                             candidate.id
                             === artistId,
@@ -1824,7 +1418,7 @@ export function ExplorerPage({
                 setMode("artist");
             },
             [
-                data2D,
+                overviewData2D,
                 explorer,
             ],
         );
@@ -1902,27 +1496,11 @@ export function ExplorerPage({
     function resetArtistAnalysis() {
         setSimilarityThreshold(0.7);
         setSimilarArtistLimit(10);
-        setEgoDepth(2);
+        setRelationshipResetKey((current) => current + 1);
         setTimelineBinSize(1);
         setShowSurroundingClusters(true);
 
-        setSelectedNodeTypes(
-            artistInspection
-                ? artistInspection.ego.node_type_counts.map(
-                    (item) =>
-                        item.type,
-                )
-                : [],
-        );
 
-        setSelectedRelationshipTypes(
-            artistInspection
-                ? artistInspection.ego.relationship_type_counts.map(
-                    (item) =>
-                        item.type,
-                )
-                : [],
-        );
     }
 
     function resetAll() {
@@ -1939,9 +1517,7 @@ export function ExplorerPage({
 
         setSimilarityThreshold(0.7);
         setSimilarArtistLimit(10);
-        setEgoDepth(2);
-        setSelectedNodeTypes([]);
-        setSelectedRelationshipTypes([]);
+        setRelationshipResetKey((current) => current + 1);
         setTimelineBinSize(1);
 
         setComparisonShowMapContext(true);
@@ -1952,10 +1528,6 @@ export function ExplorerPage({
                 current + 1,
         );
 
-        setSearchParams(
-            new URLSearchParams({ model: embeddingModel }),
-            { replace: true },
-        );
     }
 
     const visibleArtistCount =
@@ -2039,6 +1611,7 @@ export function ExplorerPage({
 
     const microEntryContext = useMemo(
         () => ({
+            interface_version: "compact-network-2026-11-25",
             application_mode: mode,
             embedding_model: embeddingModel,
             mode_label: mapTitle,
@@ -2194,6 +1767,7 @@ export function ExplorerPage({
                                 artists={data2D}
                                 searchArtists={overviewData2D}
                                 options={options}
+                                onFocusSelection={requestSelectionFocus}
                             />
                         )
                         : mode === "cluster-compare"
@@ -2276,6 +1850,7 @@ export function ExplorerPage({
                             && selectedArtist
                                 ? (
                                     <ArtistInspectionSidebar
+                                        network={artistNetwork}
                                         artist={selectedArtist}
                                         similarityThreshold={
                                             similarityThreshold
@@ -2289,36 +1864,8 @@ export function ExplorerPage({
                                         onSimilarArtistLimitChange={
                                             setSimilarArtistLimit
                                         }
-                                        egoDepth={egoDepth}
-                                        onEgoDepthChange={
-                                            setEgoDepth
-                                        }
-                                        nodeTypeCounts={
-                                            artistInspection?.ego.node_type_counts
-                                            ?? []
-                                        }
-                                        selectedNodeTypes={
-                                            selectedNodeTypes
-                                        }
-                                        onSelectedNodeTypesChange={
-                                            setSelectedNodeTypes
-                                        }
-                                        relationshipTypeCounts={
-                                            artistInspection?.ego.relationship_type_counts
-                                            ?? []
-                                        }
-                                        selectedRelationshipTypes={
-                                            selectedRelationshipTypes
-                                        }
-                                        onSelectedRelationshipTypesChange={
-                                            setSelectedRelationshipTypes
-                                        }
-                                        timelineBinSize={
-                                            timelineBinSize
-                                        }
-                                        onTimelineBinSizeChange={
-                                            setTimelineBinSize
-                                        }
+                                        timelineBinSize={timelineBinSize}
+                                        onTimelineBinSizeChange={setTimelineBinSize}
                                         showSurroundingClusters={
                                             showSurroundingClusters
                                         }
@@ -2413,6 +1960,7 @@ export function ExplorerPage({
                 <Panel className="explorer-map-panel">
                     <EmbeddingMap
                         key={`embedding-map-${mapResetRequestKey}`}
+                        selectionFocusKey={selectionFocusKey}
                         data2D={focusedData2D}
                         data3D={focusedData3D}
                         loading3D={loading3D}
@@ -2512,6 +2060,7 @@ export function ExplorerPage({
                         ? selectedArtist
                             ? (
                                 <ArtistDetailsPanel
+                                    onInspectNearbyCluster={selectCluster}
                                     artist={
                                         selectedArtist
                                     }
@@ -2610,6 +2159,7 @@ export function ExplorerPage({
                                         )}
 
                                         <ArtistDetailsPanel
+                                    onInspectNearbyCluster={selectCluster}
                                             artist={
                                                 selectedArtist
                                             }
@@ -2824,6 +2374,7 @@ export function ExplorerPage({
                             className="explorer-results-panel explorer-results-panel--artist"
                         >
                             <ArtistInspectionWorkspace
+                                onRetry={artistResource.reload}
                                 artist={
                                     selectedArtist
                                 }
@@ -2836,12 +2387,7 @@ export function ExplorerPage({
                                 error={
                                     artistInspectionError
                                 }
-                                selectedNodeTypes={
-                                    selectedNodeTypes
-                                }
-                                selectedRelationshipTypes={
-                                    selectedRelationshipTypes
-                                }
+                                network={artistNetwork}
                                 artistClusterById={
                                     artistClusterById
                                 }

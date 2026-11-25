@@ -37,8 +37,7 @@ import { EmbeddingModelProvider } from "./context/EmbeddingModelProvider";
 import { useEmbeddingModel } from "./context/EmbeddingModelContext";
 
 const PARTICIPANT_SESSION_KEY = "artvis-study-participant-id";
-// Accept the deployment base path with or without a trailing slash.
-const ROUTER_BASENAME = import.meta.env.BASE_URL.replace(/\/+$/, "") || "/";
+const ROUTER_BASENAME = import.meta.env.BASE_URL;
 
 
 function ExplorerRedirect({ selection = {} }: { selection?: Record<string, string> }) {

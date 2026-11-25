@@ -976,9 +976,8 @@ def _connecting_paths(
         ]
     ] = set()
 
-    # Search every exact length independently. A dense set of short paths
-    # must not consume the quota for longer paths selected by the user.
-    for hop_count in range(2, maximum_hops + 1):
+    # Give each path length its own result limit.
+    for hop_count in range(1, maximum_hops + 1):
         query = f"""
         MATCH (artistA:Artist)
         WHERE elementId(artistA) = $artist_a_key
@@ -1196,8 +1195,8 @@ def _shortest_path(
         if path is not None:
             return _serialize_path(
                 path,
-                "general",
-                is_fallback=True,
+                _path_kind_from_parts(list(path.nodes), [str(relationship.type) for relationship in path.relationships]),
+                is_fallback=False,
             )
 
     return {
@@ -1253,7 +1252,7 @@ def compare_artist_paths(
         ),
         max_hops: int = Query(
             2,
-            ge=2,
+            ge=1,
             le=5,
         ),
 ) -> ComparisonConnectingPaths:
@@ -1370,17 +1369,10 @@ def compare_artists(
             artist_b_key,
         )
 
-        shortest_path = (
-                _explanatory_path(
-                    session,
-                    artist_a_key,
-                    artist_b_key,
-                )
-                or _shortest_path(
+        shortest_path = _shortest_path(
             session,
             artist_a_key,
             artist_b_key,
-        )
         )
 
     artist_a_summary = _map_artist_summary(
@@ -1469,7 +1461,7 @@ def compare_artists(
             "Artist embedding. Common graph entities and connecting paths "
             "are descriptive evidence and do not prove a causal reason for "
             "the learned similarity. The path explorer can inspect shortest "
-            "paths or simple paths containing between two and five "
+            "paths or simple paths containing between one and five "
             "relationships. Each path length has a separate result limit so "
             "that dense short connections do not hide longer routes."
         ),

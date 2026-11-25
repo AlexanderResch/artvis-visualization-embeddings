@@ -244,21 +244,9 @@ export function ExplorerHeader({
                                 validSelectedClusterId
                                 ?? ""
                             }
-                            onChange={
-                                (event) => {
-                                    const value =
-                                        event.target.value;
-
-                                    onSelectCluster(
-                                        value === ""
-                                            ? null
-                                            : Number(value),
-                                    );
-                                }
-                            }
                             sx={{ minWidth: 190 }}
                         >
-                            <MenuItem value="">
+                            <MenuItem value="" onClick={() => onSelectCluster(null)}>
                                 Overview
                             </MenuItem>
 
@@ -277,6 +265,7 @@ export function ExplorerHeader({
                                         <MenuItem
                                             key={cluster.cluster}
                                             value={cluster.cluster}
+                                            onClick={() => onSelectCluster(cluster.cluster)}
                                         >
                                             Cluster {cluster.cluster}
                                             {" · "}

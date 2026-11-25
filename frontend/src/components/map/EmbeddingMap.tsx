@@ -126,6 +126,7 @@ export function EmbeddingMap({
                                  dimNonCompared = false,
                                  focusData2D,
                                  focusData3D,
+                                 selectionFocusKey = 0,
                                  onArtistClick,
                                  onClusterClick,
                                  title = "Embedding cluster map",
@@ -149,6 +150,7 @@ export function EmbeddingMap({
     dimNonCompared?: boolean;
     focusData2D?: ArtistEmbedding2D[];
     focusData3D?: ArtistEmbedding3D[];
+    selectionFocusKey?: number;
     onArtistClick?: (
         artist:
             ArtistEmbedding2D
@@ -549,7 +551,7 @@ export function EmbeddingMap({
                             whiteSpace: "nowrap",
                         }}
                     >
-                        Clusters in view
+                        In view
                     </Typography>
 
                     {legend.entries.map(
@@ -630,6 +632,7 @@ export function EmbeddingMap({
                                         Cluster {item.cluster}
                                         {" · "}
                                         {item.count.toLocaleString()}
+                                        {" artists"}
                                     </Typography>
                                 </Box>
                             );
@@ -661,7 +664,7 @@ export function EmbeddingMap({
                                 variant="caption"
                                 color="text.secondary"
                             >
-                                Noise · {legend.noise.count.toLocaleString()}
+                                Noise · {legend.noise.count.toLocaleString()} artists
                             </Typography>
                         </Box>
                     )}
@@ -711,7 +714,7 @@ export function EmbeddingMap({
                                 dimNonCompared
                             }
                             focusData={focusData2D}
-                            fitRequestKey={fitRequestKey}
+                            fitRequestKey={fitRequestKey + selectionFocusKey}
                             pointScale={pointScale}
                             onVisibleClustersChange={
                                 handleVisibleClustersChange
@@ -788,7 +791,7 @@ export function EmbeddingMap({
                                             dimNonCompared
                                         }
                                         focusData={focusData3D}
-                                        fitRequestKey={fitRequestKey}
+                                        fitRequestKey={fitRequestKey + selectionFocusKey}
                                         pointScale={pointScale}
                                         onVisibleClustersChange={
                                             handleVisibleClustersChange

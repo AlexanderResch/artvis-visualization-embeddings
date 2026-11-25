@@ -1,3 +1,4 @@
+import { NearbyClusters } from "./NearbyClusters";
 import {
     Accordion,
     AccordionDetails,
@@ -233,6 +234,7 @@ function lifeYears(
 
 
 type ArtistDetailsPanelProps = {
+    onInspectNearbyCluster?: (cluster: number) => void;
     artist: ArtistEmbedding2D;
     clusterArtist: ClusterArtist | null;
     similarArtists?: SimilarArtist[];
@@ -254,6 +256,7 @@ type ArtistDetailsPanelProps = {
 
 
 export function ArtistDetailsPanel({
+                                       onInspectNearbyCluster,
                                        artist,
                                        clusterArtist,
                                        similarArtists = [],
@@ -502,6 +505,8 @@ export function ArtistDetailsPanel({
                     my: 2,
                 }}
             />
+
+            {artist.is_noise && <NearbyClusters artistId={artist.id} onInspectCluster={onInspectNearbyCluster} />}
 
             <Typography
                 variant="subtitle1"

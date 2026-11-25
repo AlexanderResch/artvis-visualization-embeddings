@@ -1,0 +1,75 @@
+{
+  "passed": true,
+  "compound_filters": [
+    {
+      "type": "Artist",
+      "relationship": "CO_EXHIBITED",
+      "direction": "all",
+      "entities": 2649,
+      "records": 7740
+    },
+    {
+      "type": "Artist",
+      "relationship": "CO_EXHIBITED",
+      "direction": "incoming",
+      "entities": 2649,
+      "records": 3870
+    },
+    {
+      "type": "Artist",
+      "relationship": "CO_EXHIBITED",
+      "direction": "outgoing",
+      "entities": 2649,
+      "records": 3870
+    },
+    {
+      "type": "Item",
+      "relationship": "CREATED",
+      "direction": "outgoing",
+      "entities": 589,
+      "records": 589
+    },
+    {
+      "type": "Exhibition",
+      "relationship": "EXHIBITED_AT",
+      "direction": "all",
+      "entities": 57,
+      "records": 57
+    },
+    {
+      "type": "Group",
+      "relationship": "MEMBER_OF",
+      "direction": "all",
+      "entities": 5,
+      "records": 5
+    },
+    {
+      "type": "Item",
+      "relationship": "CO_EXHIBITED",
+      "direction": "all",
+      "entities": 0,
+      "records": 0
+    },
+    {
+      "type": "Artist",
+      "relationship": "CO_EXHIBITED",
+      "direction": "self",
+      "entities": 0,
+      "records": 0
+    }
+  ],
+  "eight_entry_pages": [
+    1,
+    2,
+    100,
+    250,
+    413
+  ],
+  "models": [
+    "rotate",
+    "transe",
+    "distmult",
+    "complex"
+  ],
+  "search_cases": 5
+}

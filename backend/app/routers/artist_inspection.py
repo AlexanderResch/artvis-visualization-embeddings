@@ -3,13 +3,15 @@ from __future__ import annotations
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 import re
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import APIRouter, HTTPException, Query
+from neo4j import Query as Neo4jQuery
 
 from app.db import get_driver
 from app.ml.utils import json_safe
-from app.schemas.artist import ArtistInspectionResponse
+from app.schemas.artist import ArtistInspectionResponse, RelationshipPage
+from app.services.relationship_browser import fetch_relationship_page
 from app.services.artist_context import (
     fetch_artist_exhibitions,
     fetch_created_items,
@@ -225,92 +227,55 @@ def _fetch_artist(
     return node, properties
 
 
-def _fetch_first_hop(
-        artist_element_id: str,
-        limit: int,
-) -> list[dict[str, Any]]:
+def _fetch_first_hop(artist_element_id: str, limit: int) -> list[dict[str, Any]]:
+    # Budget distinct neighbours per type so parallel edges do not exhaust a category.
     query = """
-    MATCH (artist)
-    WHERE elementId(artist) = $artist_element_id
-    MATCH (artist)-[relationship]-(neighbor)
-    RETURN
-        elementId(artist) AS source_key,
-        labels(artist) AS source_labels,
-        properties(artist) AS source_properties,
-        elementId(neighbor) AS target_key,
-        labels(neighbor) AS target_labels,
-        properties(neighbor) AS target_properties,
-        type(relationship) AS relation
-    ORDER BY
-        labels(neighbor)[0],
-        type(relationship),
-        coalesce(
-            neighbor.sortname,
-            neighbor.name,
-            neighbor.title,
-            toString(neighbor.id),
-            elementId(neighbor)
-        )
-    LIMIT $limit
+    MATCH (artist) WHERE elementId(artist) = $artist_element_id
+    MATCH (artist)--(neighbor) WHERE neighbor <> artist
+    WITH DISTINCT artist, neighbor
+    ORDER BY labels(neighbor)[0],
+        coalesce(neighbor.sortname, neighbor.name, neighbor.title, toString(neighbor.id), elementId(neighbor)), elementId(neighbor)
+    WITH artist, labels(neighbor)[0] AS node_type, collect(neighbor)[0..$limit] AS neighbors
+    UNWIND neighbors AS neighbor
+    RETURN elementId(artist) AS source_key, elementId(neighbor) AS target_key,
+        labels(neighbor) AS target_labels, properties(neighbor) AS target_properties
+    ORDER BY node_type, coalesce(neighbor.sortname, neighbor.name, neighbor.title, toString(neighbor.id)), target_key
     """
-
-    with get_driver().session() as session:
-        return [
-            dict(record)
-            for record in session.run(
-                query,
-                artist_element_id=artist_element_id,
-                limit=limit,
-            )
-        ]
+    with get_driver().session(default_access_mode="READ") as session:
+        return [dict(row) for row in session.run(Neo4jQuery(query, timeout=30), artist_element_id=artist_element_id, limit=limit)]
 
 
-def _fetch_second_hop(
-        artist_element_id: str,
-        middle_element_ids: list[str],
-        limit: int,
-) -> list[dict[str, Any]]:
+def _fetch_second_hop(artist_element_id: str, middle_element_ids: list[str], limit: int) -> list[dict[str, Any]]:
     if not middle_element_ids or limit <= 0:
         return []
-
     query = """
     UNWIND $middle_element_ids AS middle_element_id
-    MATCH (middle)
-    WHERE elementId(middle) = middle_element_id
-    MATCH (middle)-[relationship]-(neighbor)
-    WHERE elementId(neighbor) <> $artist_element_id
-    RETURN
-        elementId(middle) AS source_key,
-        labels(middle) AS source_labels,
-        properties(middle) AS source_properties,
-        elementId(neighbor) AS target_key,
-        labels(neighbor) AS target_labels,
-        properties(neighbor) AS target_properties,
-        type(relationship) AS relation
-    ORDER BY
-        elementId(middle),
-        labels(neighbor)[0],
-        type(relationship),
-        coalesce(
-            neighbor.sortname,
-            neighbor.name,
-            neighbor.title,
-            toString(neighbor.id),
-            elementId(neighbor)
-        )
-    LIMIT $limit
+    MATCH (middle) WHERE elementId(middle) = middle_element_id
+    CALL {
+        WITH middle
+        MATCH (middle)--(neighbor)
+        WITH DISTINCT neighbor
+        WHERE elementId(neighbor) <> $artist_element_id AND NOT elementId(neighbor) IN $direct_keys
+        WITH neighbor
+        ORDER BY labels(neighbor)[0],
+            coalesce(neighbor.sortname, neighbor.name, neighbor.title, toString(neighbor.id), elementId(neighbor)), elementId(neighbor)
+        WITH labels(neighbor)[0] AS node_type, collect(neighbor)[0..$per_type_limit] AS neighbors
+        UNWIND neighbors AS neighbor
+        RETURN neighbor
+    }
+    RETURN elementId(middle) AS source_key, elementId(neighbor) AS target_key,
+        labels(neighbor) AS target_labels, properties(neighbor) AS target_properties
+    ORDER BY source_key, labels(neighbor)[0],
+        coalesce(neighbor.sortname, neighbor.name, neighbor.title, toString(neighbor.id)), target_key
     """
-
-    with get_driver().session() as session:
-        return [
-            dict(record)
-            for record in session.run(
-                query,
-                artist_element_id=artist_element_id,
-                middle_element_ids=middle_element_ids,
-                limit=limit,
-            )
-        ]
+    with get_driver().session(default_access_mode="READ") as session:
+        direct_keys = session.run(Neo4jQuery("""
+            MATCH (root)--(neighbor) WHERE elementId(root) = $key
+            RETURN collect(DISTINCT elementId(neighbor)) AS keys
+            """, timeout=30), key=artist_element_id).single()["keys"]
+        return [dict(row) for row in session.run(Neo4jQuery(query, timeout=45),
+            artist_element_id=artist_element_id, middle_element_ids=middle_element_ids, direct_keys=direct_keys,
+            per_type_limit=max(2, min(12, 2 * (limit // len(middle_element_ids) + 1))))]
 
 
 def _fetch_timeline(
@@ -426,180 +391,68 @@ def _fetch_exhibited_artworks(
         )
 
 
-def _balanced_rows(
-        rows: list[dict[str, Any]],
-        limit: int,
-) -> list[dict[str, Any]]:
+def _balanced_rows(rows: list[dict[str, Any]], limit: int) -> list[dict[str, Any]]:
     if limit <= 0 or not rows:
         return []
-
-    buckets: dict[
-        tuple[str, str],
-        list[dict[str, Any]],
-    ] = defaultdict(list)
-
+    buckets = defaultdict(list)
     for row in rows:
-        labels = list(
-            row.get("target_labels")
-            or []
-        )
-        node_type = labels[0] if labels else "Entity"
-        relation = str(
-            row.get("relation")
-            or "RELATED_TO"
-        )
-        buckets[(node_type, relation)].append(row)
-
-    ordered_keys = sorted(buckets)
-    selected: list[dict[str, Any]] = []
-    position = 0
-
-    while len(selected) < limit:
-        added = False
-
-        for key in ordered_keys:
-            bucket = buckets[key]
-            if position < len(bucket):
-                selected.append(bucket[position])
-                added = True
-
+        labels = row.get("target_labels") or ["Entity"]
+        buckets[(str(row.get("source_key", "")), labels[0])].append(row)
+    selected, seen = [], set()
+    ordered = sorted(buckets)
+    for position in range(max(len(bucket) for bucket in buckets.values())):
+        for key in ordered:
+            if position >= len(buckets[key]):
+                continue
+            row = buckets[key][position]
+            target = str(row["target_key"])
+            if target not in seen:
+                seen.add(target)
+                selected.append(row)
                 if len(selected) >= limit:
-                    break
-
-        if not added:
-            break
-
-        position += 1
-
+                    return selected
     return selected
 
 
-def _build_ego_graph(
-        root: GraphNode,
-        depth: int,
-        limit: int,
-) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    first_hop_limit = min(
-        160,
-        max(20, limit // 2),
-    )
+def _build_ego_graph(root: GraphNode, depth: int, limit: int) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    first_budget = limit - 1 if depth == 1 else min(160, max(20, (limit - 1) // 2))
+    first = _balanced_rows(_fetch_first_hop(root.key, first_budget), first_budget)
+    second_budget = limit - 1 - len(first)
+    second = _balanced_rows(_fetch_second_hop(root.key, [str(row["target_key"]) for row in first], second_budget), second_budget) if depth == 2 else []
+    nodes = {root.key: root}
+    for node_depth, rows in ((1, first), (2, second)):
+        for row in rows:
+            key = str(row["target_key"])
+            if key not in nodes:
+                nodes[key] = _graph_node(key, row["target_labels"], row["target_properties"], node_depth)
+    # Merge only parallel edges with the same type and direction.
+    query = """
+    UNWIND $keys AS source_key
+    MATCH (source) WHERE elementId(source) = source_key
+    MATCH (source)-[relationship]->(target) WHERE elementId(target) IN $keys
+    RETURN elementId(source) AS source, elementId(target) AS target,
+        type(relationship) AS relation, count(*) AS count
+    ORDER BY source, target, relation
+    """
+    with get_driver().session(default_access_mode="READ") as session:
+        links = [dict(row) for row in session.run(Neo4jQuery(query, timeout=45), keys=list(nodes))]
+    for link in links:
+        link["depth"] = max(nodes[link["source"]].depth, nodes[link["target"]].depth)
+    return [node.as_dict() for node in sorted(nodes.values(), key=lambda n: (n.depth, n.node_type, n.label.casefold()))], links
 
-    first_hop_candidates = _fetch_first_hop(
-        root.key,
-        min(
-            1200,
-            max(
-                first_hop_limit,
-                first_hop_limit * 4,
-                ),
-        ),
-    )
 
-    first_hop_rows = _balanced_rows(
-        first_hop_candidates,
-        first_hop_limit,
-    )
-
-    second_hop_limit = max(
-        0,
-        limit - len(first_hop_rows),
-        )
-
-    middle_ids = list(dict.fromkeys(
-        str(row["target_key"])
-        for row in first_hop_rows
-    ))
-
-    second_hop_candidates = (
-        _fetch_second_hop(
-            root.key,
-            middle_ids,
-            min(
-                1800,
-                max(
-                    second_hop_limit,
-                    second_hop_limit * 3,
-                    ),
-            ),
-        )
-        if depth == 2
-        else []
-    )
-
-    second_hop_rows = _balanced_rows(
-        second_hop_candidates,
-        second_hop_limit,
-    )
-
-    nodes: dict[str, GraphNode] = {
-        root.key: root,
-    }
-    links: dict[tuple[str, str, str], dict[str, Any]] = {}
-
-    def add_row(
-            row: dict[str, Any],
-            target_depth: int,
-    ) -> None:
-        source_key = str(row["source_key"])
-        target_key = str(row["target_key"])
-        relation = str(row["relation"])
-
-        source_depth = 0 if source_key == root.key else 1
-        source = _graph_node(
-            source_key,
-            list(row["source_labels"] or []),
-            dict(row["source_properties"] or {}),
-            source_depth,
-        )
-        target = _graph_node(
-            target_key,
-            list(row["target_labels"] or []),
-            dict(row["target_properties"] or {}),
-            target_depth,
-        )
-
-        existing_source = nodes.get(source.key)
-        if existing_source is None or source.depth < existing_source.depth:
-            nodes[source.key] = source
-
-        existing_target = nodes.get(target.key)
-        if existing_target is None or target.depth < existing_target.depth:
-            nodes[target.key] = target
-
-        undirected_key = (
-            min(source_key, target_key),
-            max(source_key, target_key),
-            relation,
-        )
-
-        links[undirected_key] = {
-            "source": source_key,
-            "target": target_key,
-            "relation": relation,
-            "depth": target_depth,
-        }
-
-    for row in first_hop_rows:
-        add_row(row, 1)
-
-    for row in second_hop_rows:
-        add_row(row, 2)
-
-    node_list = [
-        node.as_dict()
-        for node in sorted(
-            nodes.values(),
-            key=lambda item: (
-                item.depth,
-                item.node_type,
-                item.label.lower(),
-            ),
-        )
-    ]
-
-    link_list = list(links.values())
-
-    return node_list, link_list
+def _ego_coverage(root_key: str, limit: int) -> dict[str, Any]:
+    query = """
+    MATCH (root) WHERE elementId(root) = $key
+    MATCH (root)-[relationship]-(neighbor) WHERE neighbor <> root
+    RETURN labels(neighbor)[0] AS type, count(DISTINCT neighbor) AS count,
+        count(relationship) AS relationship_count ORDER BY type
+    """
+    with get_driver().session(default_access_mode="READ") as session:
+        rows = [dict(row) for row in session.run(Neo4jQuery(query, timeout=30), key=root_key)]
+    return {"node_limit": limit, "direct_neighbor_count": sum(row["count"] for row in rows),
+        "direct_relationship_count": sum(row["relationship_count"] for row in rows),
+        "direct_neighbor_type_counts": [{"type":row["type"], "count":row["count"]} for row in rows]}
 
 
 def _top_connections(
@@ -615,8 +468,8 @@ def _top_connections(
         target = str(link["target"])
         relation = str(link["relation"])
 
-        degree[source] += 1
-        degree[target] += 1
+        degree[source] += int(link.get("count", 1))
+        degree[target] += int(link.get("count", 1))
         relation_sets[source].add(relation)
         relation_sets[target].add(relation)
 
@@ -657,6 +510,7 @@ def get_artist_inspection(
         artist_id: str,
         depth: int = Query(default=2, ge=1, le=2),
         limit: int = Query(default=350, ge=40, le=800),
+        include_graph: bool = Query(default=True),
 ):
     root, artist_properties = _fetch_artist(
         artist_id,
@@ -666,7 +520,7 @@ def get_artist_inspection(
         root,
         depth,
         limit,
-    )
+    ) if include_graph else ([], [])
 
     node_type_counts = Counter(
         str(node["type"])
@@ -674,10 +528,9 @@ def get_artist_inspection(
         if str(node["key"]) != root.key
     )
 
-    relationship_type_counts = Counter(
-        str(link["relation"])
-        for link in links
-    )
+    relationship_type_counts = Counter()
+    for link in links:
+        relationship_type_counts[str(link["relation"])] += int(link.get("count", 1))
 
     items, items_note = _fetch_items(
         root.key,
@@ -702,6 +555,7 @@ def get_artist_inspection(
         },
         "ego": {
             "depth": depth,
+            "coverage": _ego_coverage(root.key, limit) if include_graph else None,
             "nodes": nodes,
             "links": links,
             "node_type_counts": [
@@ -745,7 +599,44 @@ def get_artist_inspection(
             artist_id,
         ),
         "note": (
-            "The ego network and top connections are descriptive graph context. "
+            "Graph relationships describe recorded context, not historical causation. "
             "The timeline currently represents dated exhibition activity."
         ),
     }
+
+
+@router.get("/{artist_id}/relationships", response_model=RelationshipPage)
+def get_artist_relationships(
+    artist_id: str,
+    source_key: str | None = Query(default=None, max_length=200),
+    entity_type: str = Query(default="", max_length=100),
+    relation_type: str = Query(default="", max_length=100),
+    direction: Literal["all", "incoming", "outgoing", "self"] = "all",
+    search: str = Query(default="", max_length=200),
+    sort: Literal["name", "relationships"] = "name",
+    page: int = Query(default=1, ge=1, le=2147483647),
+    page_size: int = Query(default=40, ge=1, le=100),
+):
+    root, _ = _fetch_artist(artist_id)
+    source = root
+    with get_driver().session(default_access_mode="READ") as session:
+        if source_key and source_key != root.key:
+            row = session.run(Neo4jQuery("""
+                MATCH (root) WHERE elementId(root) = $root_key
+                MATCH (source) WHERE elementId(source) = $source_key
+                    AND EXISTS { MATCH (root)--(source) }
+                RETURN elementId(source) AS key, labels(source) AS labels,
+                    properties(source) AS properties
+                """, timeout=20), root_key=root.key, source_key=source_key).single()
+            if row is None:
+                raise HTTPException(status_code=404, detail="Related entity not found for this Artist")
+            source = _graph_node(row["key"], row["labels"], row["properties"], 1)
+        result = fetch_relationship_page(session, source.key, entity_type=entity_type,
+            relation_type=relation_type, direction=direction, search=search,
+            sort=sort, page=page, page_size=page_size)
+    rows = result.pop("rows")
+    return {"artist_id": artist_id, "source": source.as_dict(), **result,
+        "entries": [{"node": _graph_node(row["key"], row["labels"], row["properties"],
+                                        source.depth + 1).as_dict(),
+                     "relationship_count": row["relationship_count"],
+                     "relationships": row["relationships"]} for row in rows]}

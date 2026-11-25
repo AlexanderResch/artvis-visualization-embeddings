@@ -164,7 +164,7 @@ export function ExplorerHelpDialog({
                 <Divider />
 
                 <HelpSection title="Available analytical views">
-                    Use the overview to filter and select Artists or clusters. Cluster inspection summarizes common characteristics and members. Artist inspection combines the embedding context with an ego network, top graph connections, and an activity timeline. Comparison mode contrasts two Artists and shows shared graph context. Its path explorer can display every returned shortest path or all returned simple paths with a selected maximum length from 2 to 5 relationships. The 3D view provides an additional spatial perspective.
+                    Use the overview to filter and select Artists or clusters. Cluster inspection summarizes common characteristics and members. Artist inspection combines the embedding context with a compact Artist network and an activity timeline. The Artist network groups all matching neighbours by entity type. Select a type to browse every entry in a small paginated selection inside the network. Selecting an entry shows the recorded connection; Explore opens its complete neighbourhood. Network filters are in the sidebar. Counts and relationship tooltips include directions and parallel records; positions do not represent embedding similarity. Comparison mode contrasts two Artists and shows shared graph context. Its path explorer includes direct connections and can display every returned shortest path or all returned simple paths with a selected maximum length from 1 to 5 relationships. The 3D view provides an additional spatial perspective.
                 </HelpSection>
 
                 <Divider />

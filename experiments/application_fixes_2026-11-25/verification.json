@@ -1,0 +1,28 @@
+{
+  "backend_tests_passed": 20,
+  "frontend_tests_passed": 13,
+  "model_api_integration_passed": true,
+  "production_build_passed": true,
+  "typescript_passed": true,
+  "eslint_passed": true,
+  "browser_console_errors": 0,
+  "browser_checks": [
+    "Slashless base redirect preserves query",
+    "Artist reload preserves selection",
+    "Created items 589 and exhibition locations 31",
+    "Original Canvas hover and sidebar controls",
+    "Explicit exclusion survives hop changes",
+    "Empty entity selection survives hop changes",
+    "Temporarily absent excluded type remains excluded",
+    "Reset Artist analysis restores all types",
+    "Settled graph fits viewport and resets",
+    "Kandinsky-Picasso shortest path has one relationship",
+    "Longer paths have independent quotas",
+    "Path paging and maximum length one",
+    "Back and Forward restore pending/completed comparison"
+  ],
+  "protected_model_artifacts_checked": 9,
+  "protected_model_artifacts_changed": 0,
+  "journal_directory_created": false,
+  "deployed": false
+}
