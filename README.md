@@ -267,3 +267,60 @@ The frontend should expose:
 ```text
 127.0.0.1:3000->80/tcp
 ```
+
+## 9. Micro-entry screenshots and study materials
+
+Opening a new micro-entry or a revision captures the current application viewport
+before the form appears. The image includes the visible tool panels and Canvas
+visualizations at their current scroll positions. It excludes the micro-entry
+journal and form, browser controls, and other desktop applications. It does not
+expand panels or scroll to content the participant was not looking at.
+
+The capture uses html2canvas's Canvas renderer with the current viewport and
+scroll positions. Visible image assets and MUI chip labels are embedded as bitmaps
+to retain the logo and status text. Visually hidden native range inputs are omitted
+from the copy; their visible slider tracks and thumbs are retained. The capture
+does not rewrite the live interface's styles. Unloaded images and unreadable Canvas
+content stop the capture instead of opening the form with those assets missing.
+The renderer is recorded as `canvas-with-embedded-assets` in
+`context.screenshot_renderer`.
+
+The form shows a preview that can be enlarged. The screenshot, its original UTC
+capture time, and the exploration context are held in memory until the participant
+saves the entry. Cancel, Escape, clicking outside the form, changing participant,
+or leaving/reloading the page discards the unsaved draft and screenshot. Merely
+opening the journal does not create study files. Reopening the form takes a fresh
+snapshot. A failed save retains the draft and snapshot for retry; the backend
+removes a newly written screenshot if writing the entry fails.
+
+Saved materials are stored under `backend/data/micro_entries/` (or the configured
+`MICRO_ENTRY_DATA_DIR`), grouped by participant:
+
+```text
+P01/
+  captures/P01_ME-001_v001.jpg
+  captures/P01_ME-001_v002.jpg
+  entries/ME-001/v001.json
+  entries/ME-001/v002.json
+```
+
+New screenshot filenames contain the participant ID, micro-entry ID, and version.
+Each JSON version links to its screenshot through `screenshot_file` and records
+`screenshot_captured_at`, `saved_at`, `screenshot_scope`, the answers, and context
+(including the viewport size, scroll position, and image scale).
+Revisions retain earlier JSON versions and screenshots. Older form screenshots
+remain unchanged; new saves use `application_viewport_before_form` as their scope.
+Copy the entire participant directory to the shared TUCloud study folder so these
+relative links remain intact. TUCloud synchronization is not automatic. Zoom
+recordings, consent records, transcripts, and analysis notes must be collected
+and organized separately in the study folder.
+
+The frontend Nginx configuration permits request bodies up to 18 MB to accommodate
+base64-encoded screenshots; the backend accepts images up to 12 MB. Any outer
+reverse proxy must also allow the intended upload size.
+
+The micro-entry API regression tests use disposable data directories and can be run
+from `backend/` with `python -m unittest discover -s tests -p test_micro_entries.py -v`.
+Browser checks for successful captures, broken images, and unreadable Canvas
+content are available at `/embedding-explorer/tests/fixtures/captureApplication.html`
+on the Vite development server.

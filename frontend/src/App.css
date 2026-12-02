@@ -441,6 +441,30 @@
   padding-bottom: 24px;
 }
 
+.micro-entry-drawer__screenshot {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 20px;
+}
+
+.micro-entry-drawer__preview {
+  display: block;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  cursor: zoom-in;
+  border: 1px solid rgba(38, 61, 114, 0.2);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.micro-entry-drawer__preview img,
+.micro-entry-screenshot-full {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 .micro-entry-drawer__form .MuiInputBase-root {
   background: #fff;
 }

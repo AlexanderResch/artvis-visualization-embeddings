@@ -10,7 +10,7 @@ from typing import Any
 from uuid import uuid4
 
 from fastapi import APIRouter, HTTPException, Query
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from app.ml.utils import read_json
 from app.model_artifacts import artifact_path, current_artifacts, input_path
@@ -108,11 +108,22 @@ class ScreenshotCaptureResponse(BaseModel):
 class MicroEntrySaveRequest(BaseModel):
     participant_id: str
     entry_id: str | None = None
-    capture_id: str
+    capture_id: str | None = None
+    screenshot_data_url: str | None = None
+    screenshot_captured_at: datetime | None = None
     pattern: str
     views: list[str]
     explanation: str
     context: dict[str, Any] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def validate_capture(self):
+        if (self.capture_id is None) == (self.screenshot_data_url is None):
+            raise ValueError("Provide either a screenshot or an existing capture ID.")
+        if self.screenshot_data_url is not None:
+            if self.screenshot_captured_at is None or self.screenshot_captured_at.utcoffset() is None:
+                raise ValueError("A screenshot requires its capture time with a timezone.")
+        return self
 
     @field_validator("pattern", "explanation")
     @classmethod
@@ -242,27 +253,35 @@ def save_micro_entry(
     request: MicroEntrySaveRequest,
 ):
     participant_dir = _participant_dir(request.participant_id)
-    if not CAPTURE_ID_PATTERN.fullmatch(request.capture_id):
-        raise HTTPException(status_code=422, detail="Invalid screenshot capture ID.")
-
+    screenshot = None
     captures_dir = participant_dir / "captures"
-    capture_paths = [
-        path
-        for extension in ("jpg", "png")
-        if (path := captures_dir / f"{request.capture_id}.{extension}").exists()
-    ]
+    if request.screenshot_data_url is not None:
+        screenshot, extension = _decode_screenshot(request.screenshot_data_url)
+        capture_id = uuid4().hex
+        screenshot_captured_at = request.screenshot_captured_at.astimezone(
+            timezone.utc,
+        ).isoformat(timespec="milliseconds")
+    else:
+        capture_id = request.capture_id
+        if not CAPTURE_ID_PATTERN.fullmatch(capture_id):
+            raise HTTPException(status_code=422, detail="Invalid screenshot capture ID.")
 
     with _storage_lock:
-        if not capture_paths:
-            raise HTTPException(
-                status_code=422,
-                detail="The screenshot capture could not be found.",
+        if screenshot is None:
+            capture_path = next(
+                (path for extension in ("jpg", "png")
+                 if (path := captures_dir / f"{capture_id}.{extension}").exists()),
+                None,
             )
-        capture_path = capture_paths[0]
-        screenshot_captured_at = datetime.fromtimestamp(
-            capture_path.stat().st_mtime,
-            tz=timezone.utc,
-        ).isoformat(timespec="milliseconds")
+            if capture_path is None:
+                raise HTTPException(
+                    status_code=422,
+                    detail="The screenshot capture could not be found.",
+                )
+            screenshot_captured_at = datetime.fromtimestamp(
+                capture_path.stat().st_mtime,
+                tz=timezone.utc,
+            ).isoformat(timespec="milliseconds")
 
         if request.entry_id is None:
             entries_dir = participant_dir / "entries"
@@ -275,6 +294,7 @@ def save_micro_entry(
                         entry_dir.name,
                     )
                 )
+                and any(entry_dir.glob("v*.json"))
             ] if entries_dir.exists() else []
             entry_id = f"ME-{max(existing_numbers, default=0) + 1:03d}"
         else:
@@ -285,6 +305,8 @@ def save_micro_entry(
         entry_dir = participant_dir / "entries" / entry_id
         existing_versions = sorted(entry_dir.glob("v*.json"))
         version = len(existing_versions) + 1
+        if screenshot is not None:
+            capture_path = captures_dir / f"{participant_dir.name}_{entry_id}_v{version:03d}.{extension}"
         created_at = _utc_now()
         if existing_versions:
             try:
@@ -302,20 +324,29 @@ def save_micro_entry(
             "version": version,
             "created_at": created_at,
             "saved_at": saved_at,
-            "capture_id": request.capture_id,
+            "capture_id": capture_id,
             "screenshot_file": str(
                 Path("captures") / capture_path.name
             ).replace("\\", "/"),
             "screenshot_captured_at": screenshot_captured_at,
+            "screenshot_scope": (
+                "application_viewport_before_form" if screenshot is not None
+                else "legacy_capture"
+            ),
             "pattern": request.pattern,
             "views": request.views,
             "explanation": request.explanation,
             "context": request.context,
         }
-        _write_json(
-            entry_dir / f"v{version:03d}.json",
-            payload,
-        )
+        try:
+            if screenshot is not None:
+                captures_dir.mkdir(parents=True, exist_ok=True)
+                capture_path.write_bytes(screenshot)
+            _write_json(entry_dir / f"v{version:03d}.json", payload)
+        except OSError:
+            if screenshot is not None:
+                capture_path.unlink(missing_ok=True)
+            raise
 
     return MicroEntrySummary(
         entry_id=entry_id,
@@ -327,5 +358,5 @@ def save_micro_entry(
         views=request.views,
         explanation=request.explanation,
         context=request.context,
-        capture_id=request.capture_id,
+        capture_id=capture_id,
     )

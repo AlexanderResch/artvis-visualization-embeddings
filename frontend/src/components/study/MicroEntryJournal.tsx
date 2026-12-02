@@ -1,9 +1,14 @@
 import {
     Alert,
     Autocomplete,
+    Backdrop,
     Box,
     Button,
     CircularProgress,
+    Dialog,
+    DialogActions,
+    DialogContent,
+    DialogTitle,
     Drawer,
     IconButton,
     LinearProgress,
@@ -13,7 +18,6 @@ import {
     Tooltip,
     Typography,
 } from "@mui/material";
-import html2canvas from "html2canvas";
 import {
     useCallback,
     useEffect,
@@ -21,7 +25,6 @@ import {
     useState,
 } from "react";
 import {
-    createMicroEntryCapture,
     fetchMicroEntries,
     saveMicroEntry,
 } from "../../api/microEntriesApi";
@@ -31,6 +34,7 @@ import {
     type MicroEntry,
     type MicroEntryContext,
 } from "../../types/microEntry";
+import { captureApplication, type ApplicationSnapshot } from "../../utils/captureApplication";
 
 const REQUIRED_ENTRY_COUNT = 5;
 
@@ -49,22 +53,6 @@ function contextLabel(context: MicroEntryContext): string {
     return values.join(" · ") || "Current exploration view";
 }
 
-async function captureMicroEntry(element: HTMLElement): Promise<string> {
-    const canvas = await html2canvas(element, {
-        backgroundColor: "#f7f8fa",
-        logging: false,
-        useCORS: true,
-        scale: Math.min(window.devicePixelRatio || 1, 1.5),
-        width: element.scrollWidth,
-        height: element.scrollHeight,
-        windowWidth: element.scrollWidth,
-        windowHeight: element.scrollHeight,
-        scrollX: 0,
-        scrollY: 0,
-    });
-    return canvas.toDataURL("image/jpeg", 0.9);
-}
-
 export function MicroEntryJournal({
     participantId,
     context,
@@ -80,12 +68,15 @@ export function MicroEntryJournal({
     const [drawerOpen, setDrawerOpen] = useState(false);
     const [journalOpen, setJournalOpen] = useState(false);
     const [saving, setSaving] = useState(false);
+    const [capturing, setCapturing] = useState(false);
+    const [snapshot, setSnapshot] = useState<ApplicationSnapshot | null>(null);
+    const [previewOpen, setPreviewOpen] = useState(false);
     const [pattern, setPattern] = useState("");
     const [views, setViews] = useState<string[]>([]);
     const [explanation, setExplanation] = useState("");
     const [error, setError] = useState<string | null>(null);
     const [notice, setNotice] = useState<string | null>(null);
-    const drawerContentRef = useRef<HTMLDivElement | null>(null);
+    const capturingRef = useRef(false);
     const savingRef = useRef(false);
 
     useEffect(() => {
@@ -109,14 +100,40 @@ export function MicroEntryJournal({
         return () => controller.abort();
     }, [participantId]);
 
-    const openEntry = useCallback((entry: MicroEntry | null) => {
+    const openEntry = useCallback(async (entry: MicroEntry | null) => {
+        if (capturingRef.current || savingRef.current) return;
+        capturingRef.current = true;
+        setCapturing(true);
         setError(null);
-        setActiveEntry(entry);
-        setPattern(entry?.pattern ?? "");
-        setViews(entry?.views ?? []);
-        setExplanation(entry?.explanation ?? "");
-        setJournalOpen(false);
-        setDrawerOpen(true);
+        setNotice(null);
+        try {
+            const captured = await captureApplication(context);
+            setSnapshot(captured);
+            setActiveEntry(entry);
+            setPattern(entry?.pattern ?? "");
+            setViews(entry?.views ?? []);
+            setExplanation(entry?.explanation ?? "");
+            setJournalOpen(false);
+            setDrawerOpen(true);
+        } catch {
+            setSnapshot(null);
+            setError("The application view could not be captured completely. Please wait for the views to finish loading and try again.");
+        } finally {
+            capturingRef.current = false;
+            setCapturing(false);
+        }
+    }, [context]);
+
+    const closeEntry = useCallback(() => {
+        if (savingRef.current) return;
+        setDrawerOpen(false);
+        setPreviewOpen(false);
+        setSnapshot(null);
+        setActiveEntry(null);
+        setPattern("");
+        setViews([]);
+        setExplanation("");
+        setError(null);
     }, []);
 
     const handleSave = useCallback(async () => {
@@ -124,7 +141,7 @@ export function MicroEntryJournal({
             setError("Please answer both questions and select at least one view.");
             return;
         }
-        if (!drawerContentRef.current) {
+        if (!snapshot) {
             setError("The micro-entry could not be captured. Please reopen it.");
             return;
         }
@@ -133,24 +150,18 @@ export function MicroEntryJournal({
         }
 
         savingRef.current = true;
+        setSaving(true);
         setError(null);
         try {
-            const screenshotDataUrl = await captureMicroEntry(
-                drawerContentRef.current,
-            );
-            setSaving(true);
-            const capture = await createMicroEntryCapture({
-                participantId,
-                screenshotDataUrl,
-            });
             const saved = await saveMicroEntry({
                 participantId,
                 entryId: activeEntry?.entry_id ?? null,
-                captureId: capture.capture_id,
+                screenshotDataUrl: snapshot.dataUrl,
+                screenshotCapturedAt: snapshot.capturedAt,
                 pattern,
                 views,
                 explanation,
-                context,
+                context: snapshot.context,
             });
             setEntries((current) => {
                 const withoutSaved = current.filter(
@@ -161,6 +172,8 @@ export function MicroEntryJournal({
                 );
             });
             setDrawerOpen(false);
+            setSnapshot(null);
+            setPreviewOpen(false);
             setNotice(
                 activeEntry
                     ? `${saved.entry_id} saved as version ${saved.version}.`
@@ -178,10 +191,10 @@ export function MicroEntryJournal({
         }
     }, [
         activeEntry,
-        context,
         explanation,
         participantId,
         pattern,
+        snapshot,
         views,
     ]);
 
@@ -235,7 +248,8 @@ export function MicroEntryJournal({
                                 key={entry.entry_id}
                                 className="micro-entry-widget__entry"
                                 aria-label={`Open ${entry.entry_id}`}
-                                onClick={() => openEntry(entry)}
+                                onClick={() => void openEntry(entry)}
+                                disabled={capturing || saving}
                             >
                                 <span className="micro-entry-widget__entry-number">
                                     {index + 1}
@@ -254,14 +268,20 @@ export function MicroEntryJournal({
                         fullWidth
                         variant="contained"
                         className="micro-entry-widget__new"
-                        onClick={() => openEntry(null)}
+                        onClick={() => void openEntry(null)}
+                        disabled={capturing || saving}
                     >
                         + New micro-entry
                     </Button>
                 </Paper>
 
-                <Tooltip title="Micro-entry journal" placement="left">
+                <Tooltip
+                    title="Micro-entry journal"
+                    placement="left"
+                    slotProps={{ popper: { className: "micro-entry-widget__tooltip" } }}
+                >
                     <IconButton
+                        disabled={capturing || saving}
                         className="micro-entry-widget__launcher"
                         aria-label="Show micro-entry journal"
                         aria-expanded={journalOpen}
@@ -279,14 +299,18 @@ export function MicroEntryJournal({
                 </Tooltip>
             </Box>
 
+            <Backdrop open={capturing} sx={{ zIndex: 1400, color: "#fff" }} data-micro-entry-ui>
+                <Box role="status" sx={{ textAlign: "center" }}>
+                    <CircularProgress color="inherit" />
+                    <Typography sx={{ mt: 1 }}>Capturing your current view…</Typography>
+                </Box>
+            </Backdrop>
+
             <Drawer
                 anchor="right"
                 open={drawerOpen}
-                onClose={() => {
-                    if (!saving) {
-                        setDrawerOpen(false);
-                    }
-                }}
+                onClose={closeEntry}
+                data-micro-entry-ui
                 slotProps={{
                     paper: {
                         className: "micro-entry-drawer",
@@ -294,7 +318,6 @@ export function MicroEntryJournal({
                 }}
             >
                 <Box
-                    ref={drawerContentRef}
                     className="micro-entry-drawer__content"
                 >
                     <Box className="micro-entry-drawer__header">
@@ -309,7 +332,7 @@ export function MicroEntryJournal({
                                 Participant {participantId} · Version {nextVersion}
                             </Typography>
                         </Box>
-                        <Button size="small" onClick={onChangeParticipant}>
+                        <Button size="small" onClick={onChangeParticipant} disabled={saving}>
                             Change participant
                         </Button>
                     </Box>
@@ -321,13 +344,29 @@ export function MicroEntryJournal({
                                 variant="body2"
                                 sx={{ fontWeight: 700 }}
                             >
-                                This micro-entry will be captured when you save it
+                                Your view before opening this micro-entry
                             </Typography>
                             <Typography variant="caption" color="text.secondary">
-                                Recorded in: {contextLabel(context)}
+                                Recorded in: {contextLabel(snapshot?.context ?? {})}
                             </Typography>
                         </Box>
                     </Box>
+
+                    {snapshot && (
+                        <Box className="micro-entry-drawer__screenshot">
+                            <button
+                                type="button"
+                                className="micro-entry-drawer__preview"
+                                aria-label="Enlarge application screenshot"
+                                onClick={() => setPreviewOpen(true)}
+                            >
+                                <img src={snapshot.dataUrl} alt="Application view captured before the micro-entry form opened" />
+                            </button>
+                            <Typography variant="caption" color="text.secondary">
+                                Click to enlarge. Saved with your entry; discarded if you cancel.
+                            </Typography>
+                        </Box>
+                    )}
 
                     <Box className="micro-entry-drawer__form">
                         <TextField
@@ -337,6 +376,7 @@ export function MicroEntryJournal({
                             minRows={4}
                             label="What pattern do you notice?"
                             value={pattern}
+                            disabled={saving}
                             onChange={(event) => setPattern(event.target.value)}
                             slotProps={{
                                 htmlInput: { maxLength: 10000 },
@@ -345,6 +385,7 @@ export function MicroEntryJournal({
 
                         <Autocomplete
                             multiple
+                            disabled={saving}
                             freeSolo
                             filterSelectedOptions
                             options={[...MICRO_ENTRY_VIEWS, ...views.filter((view) => !MICRO_ENTRY_VIEWS.includes(view))]}
@@ -371,6 +412,7 @@ export function MicroEntryJournal({
                             minRows={5}
                             label="How would you explain this pattern?"
                             value={explanation}
+                            disabled={saving}
                             onChange={(event) => setExplanation(event.target.value)}
                             slotProps={{
                                 htmlInput: { maxLength: 10000 },
@@ -382,7 +424,7 @@ export function MicroEntryJournal({
                         <Box className="micro-entry-drawer__actions">
                             <Button
                                 variant="text"
-                                onClick={() => setDrawerOpen(false)}
+                                onClick={closeEntry}
                                 disabled={saving}
                             >
                                 Cancel
@@ -392,6 +434,7 @@ export function MicroEntryJournal({
                                 onClick={() => void handleSave()}
                                 disabled={
                                     saving
+                                    || !snapshot
                                     || !pattern.trim()
                                     || !explanation.trim()
                                     || views.length === 0
@@ -407,6 +450,16 @@ export function MicroEntryJournal({
                     </Box>
                 </Box>
             </Drawer>
+
+            <Dialog open={previewOpen} onClose={() => setPreviewOpen(false)} maxWidth="xl" fullWidth data-micro-entry-ui>
+                <DialogTitle>Application view before this micro-entry</DialogTitle>
+                <DialogContent>
+                    {snapshot && <img className="micro-entry-screenshot-full" src={snapshot.dataUrl} alt="Full application screenshot" />}
+                </DialogContent>
+                <DialogActions>
+                    <Button onClick={() => setPreviewOpen(false)}>Back to micro-entry</Button>
+                </DialogActions>
+            </Dialog>
 
             <Snackbar
                 open={Boolean(error) && !drawerOpen}

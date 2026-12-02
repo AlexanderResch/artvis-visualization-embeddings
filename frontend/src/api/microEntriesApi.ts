@@ -2,7 +2,6 @@ import { API_URL, embeddingModelHeaders } from "./http";
 import type {
     MicroEntry,
     MicroEntryContext,
-    ScreenshotCapture,
 } from "../types/microEntry";
 
 type ErrorResponseBody = {
@@ -59,32 +58,11 @@ export function fetchMicroEntries(
     );
 }
 
-export function createMicroEntryCapture({
-    participantId,
-    screenshotDataUrl,
-}: {
-    participantId: string;
-    screenshotDataUrl: string;
-}): Promise<ScreenshotCapture> {
-    return requestJson<ScreenshotCapture>(
-        "/evaluation/micro-entry-captures",
-        {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-                participant_id: participantId,
-                screenshot_data_url: screenshotDataUrl,
-            }),
-        },
-    );
-}
-
 export function saveMicroEntry({
     participantId,
     entryId,
-    captureId,
+    screenshotDataUrl,
+    screenshotCapturedAt,
     pattern,
     views,
     explanation,
@@ -92,7 +70,8 @@ export function saveMicroEntry({
 }: {
     participantId: string;
     entryId: string | null;
-    captureId: string;
+    screenshotDataUrl: string;
+    screenshotCapturedAt: string;
     pattern: string;
     views: string[];
     explanation: string;
@@ -108,7 +87,8 @@ export function saveMicroEntry({
             body: JSON.stringify({
                 participant_id: participantId,
                 entry_id: entryId,
-                capture_id: captureId,
+                screenshot_data_url: screenshotDataUrl,
+                screenshot_captured_at: screenshotCapturedAt,
                 pattern,
                 views,
                 explanation,

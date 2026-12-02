@@ -1611,7 +1611,7 @@ export function ExplorerPage({
 
     const microEntryContext = useMemo(
         () => ({
-            interface_version: "compact-network-2026-11-25",
+            interface_version: "micro-entry-screenshot-2026-12-02",
             application_mode: mode,
             embedding_model: embeddingModel,
             mode_label: mapTitle,

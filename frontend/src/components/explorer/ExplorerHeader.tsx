@@ -220,6 +220,7 @@ export function ExplorerHeader({
                     <Box sx={{
                         display: "flex", alignItems: "center", flexWrap: "wrap", gap: 1, minWidth: 0,
                         justifyContent: { xs: "flex-start", md: "flex-end" },
+                        "& .MuiButton-root": { flexShrink: 0 },
                     }}>
                     <TextField
                         select

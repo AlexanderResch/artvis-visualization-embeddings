@@ -62,9 +62,9 @@ function StatRow({
     return (
         <Box
             sx={{
-                display: "flex",
-                justifyContent:
-                    "space-between",
+                display: "grid",
+                gridTemplateColumns: "minmax(0, 1fr) auto",
+                alignItems: "start",
                 gap: 2,
                 py: 0.7,
             }}
@@ -81,6 +81,7 @@ function StatRow({
                 sx={{
                     fontWeight: 700,
                     textAlign: "right",
+                    whiteSpace: "nowrap",
                 }}
             >
                 {value}

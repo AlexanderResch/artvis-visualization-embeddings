@@ -28,9 +28,3 @@ export type MicroEntry = {
     context: MicroEntryContext;
     capture_id: string;
 };
-
-export type ScreenshotCapture = {
-    capture_id: string;
-    captured_at: string;
-};
-

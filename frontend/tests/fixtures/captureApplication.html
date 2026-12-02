@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Application capture checks</title>
+    <style>
+        body { margin: 0; padding: 20px; font: 16px Arial; background: #f3f5f7; }
+        img, canvas { width: 64px; height: 64px; }
+        #preview { width: min(900px, 100%); height: auto; display: block; }
+        #preview[hidden] { display: none; }
+        button { margin: 5px; padding: 8px; }
+        #status { white-space: pre-line; }
+    </style>
+</head>
+<body>
+    <h1>Application capture checks</h1>
+    <img id="logo" src="../../src/assets/artvis-mark.svg" alt="SVG logo">
+    <canvas id="chart" width="64" height="64" aria-label="Canvas sample"></canvas>
+    <div id="image-container"></div>
+    <div data-micro-entry-ui>
+        <label for="scale">Capture scale</label>
+        <select id="scale">
+            <option value="">Device scale</option>
+            <option value="1">1</option>
+            <option value="1.3333333730697632">4/3</option>
+            <option value="1.5">1.5</option>
+        </select>
+        <button id="capture">Capture view</button>
+        <button id="broken">Load broken image</button>
+        <button id="taint">Make canvas unreadable</button>
+        <button onclick="location.reload()">Reset fixture</button>
+        <p id="status" role="status">Ready</p>
+        <p id="layout-status"></p>
+        <img id="preview" alt="Captured view" hidden>
+    </div>
+    <script type="module">
+        import { captureApplication } from "../../src/utils/captureApplication.ts";
+        const canvas = document.querySelector("#chart");
+        const drawing = canvas.getContext("2d");
+        drawing.fillStyle = "#315f7d";
+        drawing.fillRect(0, 0, 64, 64);
+        drawing.fillStyle = "white";
+        drawing.font = "bold 18px Arial";
+        drawing.fillText("42", 20, 38);
+        const status = document.querySelector("#status");
+        const preview = document.querySelector("#preview");
+        document.querySelector("#capture").onclick = async () => {
+            preview.hidden = true;
+            preview.removeAttribute("src");
+            try {
+                const sourceLayout = () => [...document.querySelectorAll("h1, #logo, #chart")].map((element) => ({
+                    bounds: element.getBoundingClientRect().toJSON(), style: element.getAttribute("style"),
+                }));
+                const before = JSON.stringify(sourceLayout());
+                const scale = Number(document.querySelector("#scale").value) || undefined;
+                const snapshot = await captureApplication({ application_mode: "capture-test" }, scale);
+                document.querySelector("#layout-status").textContent =
+                    before === JSON.stringify(sourceLayout()) ? "Live layout unchanged" : "Live layout changed";
+                preview.src = snapshot.dataUrl;
+                preview.hidden = false;
+                status.textContent = "Capture succeeded";
+            } catch (error) {
+                status.textContent = `Capture blocked: ${error.message}`;
+            }
+        };
+        document.querySelector("#broken").onclick = () => {
+            const image = new Image(64, 64);
+            image.alt = "Broken image sample";
+            image.src = "./missing-image-for-capture-test.png";
+            document.querySelector("#image-container").appendChild(image);
+            status.textContent = "Broken image added";
+        };
+        document.querySelector("#taint").onclick = async () => {
+            const image = new Image();
+            const imageUrl = new URL(document.querySelector("#logo").src);
+            imageUrl.hostname = location.hostname === "localhost" ? "127.0.0.1" : "localhost";
+            image.src = imageUrl.href;
+            try {
+                await image.decode();
+                drawing.drawImage(image, 0, 0, 64, 64);
+                status.textContent = "Canvas made unreadable";
+            } catch (error) {
+                status.textContent = `Fixture setup failed: ${error.message}`;
+            }
+        };
+    </script>
+</body>
+</html>

@@ -13,7 +13,10 @@ export const theme = createTheme({
         h5: { letterSpacing: "-0.02em" },
     },
     components: {
-        MuiButton: { defaultProps: { disableElevation: true } },
+        MuiButton: {
+            defaultProps: { disableElevation: true },
+            styleOverrides: { root: { whiteSpace: "nowrap" } },
+        },
         MuiTableCell: { styleOverrides: { root: { borderColor: "#e6e9ed" } } },
     },
 });
